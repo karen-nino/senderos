@@ -1114,7 +1114,7 @@ function adaptStrapiSeasonItem(
 
 /** Collection Type Holiday (temporadas): GET /api/holidays. Populate profundo para itineraryItem.activity. */
 const STRAPI_HOLIDAYS_POPULATE =
-  "populate[itineraryItem][populate][activity]=*&populate[image]=true&populate[imagesDetails]=true&populate[mapItem]=true";
+  "populate[itineraryItem][populate][activity]=*&populate[image]=true&populate[imagesDetails]=true&populate[mapItem]=true&populate[pricePerPerson]=true";
 const STRAPI_HOLIDAYS_URL = `/api/holidays?${STRAPI_HOLIDAYS_POPULATE}`;
 
 /** Obtiene las temporadas desde Strapi Collection Type /api/holidays (Holiday). */
