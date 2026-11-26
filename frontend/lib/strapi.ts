@@ -912,6 +912,8 @@ export interface StrapiPackageItem {
   duration?: string;
   price?: string;
   priceInternational?: string;
+  /** Mínimo de participantes (texto libre, ej. "2 personas") */
+  minimum?: string;
   type?: string;
   route?: StrapiBlock | StrapiBlock[];
   image?:
@@ -1262,6 +1264,8 @@ export interface AdaptedPackageDetail {
   accommodation?: string;
   departure?: string;
   transport?: string;
+  /** Mínimo de participantes (Strapi minimum) */
+  minimum?: string;
 }
 
 /** Adapta un ítem Package o Holiday (misma estructura en Strapi) a AdaptedPackageDetail. Holiday tiene description; Package usa subtitle. */
@@ -1343,6 +1347,10 @@ function adaptPackageOrHolidayToDetail(item: StrapiPackageItem): AdaptedPackageD
         ? canonicalizeDeparture(item.departure)
         : item.departure,
     transport: item.transport,
+    minimum:
+      typeof item.minimum === "string" && item.minimum.trim()
+        ? item.minimum.trim()
+        : undefined,
     pricePerPerson: (() => {
       const rows = (Array.isArray(item.pricePerPerson) ? item.pricePerPerson : [])
         .map((r) => ({

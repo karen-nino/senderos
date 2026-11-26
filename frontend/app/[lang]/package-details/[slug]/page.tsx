@@ -57,6 +57,7 @@ const FALLBACK = {
   accommodation: undefined as string | undefined,
   departure: undefined as string | undefined,
   transport: undefined as string | undefined,
+  minimum: undefined as string | undefined,
 }
 
 interface PageProps {
@@ -219,6 +220,7 @@ export default async function PaqueteDetailPage({ params }: PageProps) {
                     {pkg.accommodation && <li><span><i className="far fa-bed"></i>{tt.accommodation}<span>{pkg.accommodation}</span></span></li>}
                     {pkg.departure && <li><span><i className="far fa-map-marker-alt"></i>{dt.departure}<span>{pkg.departure}</span></span></li>}
                     {pkg.transport && <li><span><i className="fal fa-bus"></i>{tt.transport}<span>{pkg.transport}</span></span></li>}
+                    {pkg.minimum && <li><span><i className="fal fa-users"></i>{tt.minParticipants}<span>{pkg.minimum}</span></span></li>}
                     <PackageQuote
                       price={pkg.price}
                       priceInternational={pkg.priceInternational}
@@ -462,6 +464,7 @@ export default async function PaqueteDetailPage({ params }: PageProps) {
                           {pkg.accommodation && <li><span><i className="far fa-bed"></i>{tt.accommodation}<span>{pkg.accommodation}</span></span></li>}
                           {pkg.departure && <li><span><i className="far fa-map-marker-alt"></i>{dt.departure}<span>{pkg.departure}</span></span></li>}
                           {pkg.transport && <li><span><i className="fal fa-bus"></i>{tt.transport}<span>{pkg.transport}</span></span></li>}
+                          {pkg.minimum && <li><span><i className="fal fa-users"></i>{tt.minParticipants}<span>{pkg.minimum}</span></span></li>}
                           <PackageQuote
                             price={pkg.price}
                             priceInternational={pkg.priceInternational}
