@@ -19,8 +19,8 @@ interface PackageQuoteProps {
   /** Nombre del paquete, para el mensaje de WhatsApp. */
   title: string
   /**
-   * Tipo de paquete. Aventura y clásico cotizan con el modal (personas, fecha, motivo); temporada va directo a WhatsApp.
-   * Clásico: por ahora sin tabla por grupo, el contador del modal va de 1 persona en adelante.
+   * Tipo de paquete. Aventura y clásico (emblemático) cotizan con el modal (personas, fecha, motivo); temporada va directo a WhatsApp.
+   * Clásico sin tabla por grupo: precio en la caja y el contador del modal va de 1 persona en adelante.
    */
   kind?: PackageKind
 }
@@ -68,7 +68,7 @@ function tierFor(tiers: Tier[], people: number): Tier {
 /**
  * Precio en la caja "Detalles del paquete". Si hay tabla de precio por grupo, la persona elige cuántas van
  * con un contador (−/+) y ve el precio por persona de ese grupo; el mensaje de WhatsApp lleva esa elección.
- * Aventura y clásicos cotizan con un modal (personas, fecha, motivo); en aventura la caja solo muestra el botón.
+ * Aventura y clásicos cotizan con un modal (personas, fecha, motivo); en aventura, y en clásicos con tabla, la caja solo muestra el botón.
  */
 export default function PackageQuote({ price, priceInternational, pricePerPerson, title, kind = 'season' }: PackageQuoteProps) {
   const tiers = useMemo(() => buildTiers(pricePerPerson), [pricePerPerson])
@@ -102,15 +102,14 @@ export default function PackageQuote({ price, priceInternational, pricePerPerson
       <QuoteModal
         dialogRef={dialogRef}
         title={title}
-        // Clásicos: sin grupos por ahora, de 1 persona en adelante
-        tiers={kind === 'classic' ? null : tiers}
+        tiers={tiers}
         copy={{ eyebrow: kind === 'adventure' ? t.eyebrowAdventure : t.eyebrowClassic, emoji: MODAL_EMOJI[kind] }}
       />
     </li>
   )
 
-  // Aventura: la caja solo muestra el botón; contador, fecha y motivo van en el modal
-  if (kind === 'adventure') return openModalButton
+  // Aventura (y clásico con tabla por grupo): la caja solo muestra el botón; contador, fecha y motivo van en el modal
+  if (kind === 'adventure' || (kind === 'classic' && tiers)) return openModalButton
 
   return (
     <>

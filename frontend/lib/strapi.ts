@@ -20,7 +20,7 @@ const STRAPI_TOURS_FETCH_OPTIONS = { useToken: false } as const;
 
 /** Collection Type Package (Strapi v5: GET /api/packages). Necesita populate profundo igual que tours para itineraryItem.activity. */
 const STRAPI_PACKAGES_POPULATE =
-  "populate[itineraryItem][populate][activity]=*&populate[image]=true&populate[imagesDetails]=true&populate[mapItem]=true";
+  "populate[itineraryItem][populate][activity]=*&populate[image]=true&populate[imagesDetails]=true&populate[mapItem]=true&populate[pricePerPerson]=true";
 const STRAPI_PACKAGES_URL = `/api/packages?${STRAPI_PACKAGES_POPULATE}`;
 /** Aplana attributes de Strapi v4 (o anidados) para que title, documentId, etc. queden en la raíz. */
 function normalizeTourItem(raw: Record<string, unknown>): StrapiDestinationItem {
