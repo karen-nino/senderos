@@ -380,7 +380,7 @@ function QuoteModal({ dialogRef, title, tiers, copy }: {
         </fieldset>
 
         <button type="submit" className="main-btn primary-btn quote-modal__submit">
-          <span className="quote-modal__submit-text">{t.quoteWhatsapp}</span>
+          <span className="quote-modal__submit-text">{t.continueWhatsapp}</span>
           <WhatsAppIcon className="whatsapp-icon" />
         </button>
       </form>
