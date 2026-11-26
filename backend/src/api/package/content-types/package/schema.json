@@ -4,7 +4,7 @@
   "info": {
     "singularName": "package",
     "pluralName": "packages",
-    "displayName": "Paquetes"
+    "displayName": "Paquetes Clásicos"
   },
   "options": {
     "draftAndPublish": true

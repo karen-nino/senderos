@@ -15,14 +15,6 @@ const STRAPI_TOURS_URL = `/api/tours?${STRAPI_TOURS_POPULATE}&sort=updatedAt:des
  */
 const STRAPI_TOUR_ITINERARY_POPULATE =
   "populate[itineraryItem][populate][activity]=*&populate[image]=true&populate[imagesDetails]=true&populate[mapItem]=true&populate[departure][populate][arrival]=*&populate[arrival]=*";
-/** Single type Tours-Page: banner (imageBanner). Sin populate[imageBanner]=* para evitar ValidationError "Invalid key related at imageBanner.related". */
-const STRAPI_TOURS_PAGE_URLS = [
-  "/api/tours-page?populate=imageBanner&status=published",
-  "/api/tours-page?populate=imageBanner",
-  "/api/tours-page?status=published",
-  "/api/tours-page",
-] as const;
-
 /** Opciones para peticiones a /api/tours: usar rol Public (sin token) para que coincida con permisos de visitantes. */
 const STRAPI_TOURS_FETCH_OPTIONS = { useToken: false } as const;
 
@@ -30,24 +22,8 @@ const STRAPI_TOURS_FETCH_OPTIONS = { useToken: false } as const;
 const STRAPI_PACKAGES_POPULATE =
   "populate[itineraryItem][populate][activity]=*&populate[image]=true&populate[imagesDetails]=true&populate[mapItem]=true";
 const STRAPI_PACKAGES_URL = `/api/packages?${STRAPI_PACKAGES_POPULATE}`;
-/** Single type Packages-Page: solo banner (imageBanner). Sin populate[imageBanner]=* para evitar ValidationError "Invalid key related". */
-const STRAPI_PACKAGES_PAGE_URLS = [
-  "/api/packages-page?populate=imageBanner&status=published",
-  "/api/packages-page?populate=imageBanner",
-  "/api/packages-page?status=published",
-  "/api/packages-page",
-] as const;
-
 /** Collection Type International (Strapi v5: GET /api/internationals). */
 const STRAPI_INTERNATIONALS_URL = `/api/internationals?${STRAPI_TOURS_POPULATE}`;
-/** Single type International-Page: solo banner (imageBanner). Sin populate[imageBanner]=* para evitar ValidationError. */
-const STRAPI_INTERNATIONAL_PAGE_URLS = [
-  "/api/international-page?populate=imageBanner&status=published",
-  "/api/international-page?populate=imageBanner",
-  "/api/international-page?status=published",
-  "/api/international-page",
-] as const;
-
 /** Aplana attributes de Strapi v4 (o anidados) para que title, documentId, etc. queden en la raíz. */
 function normalizeTourItem(raw: Record<string, unknown>): StrapiDestinationItem {
   const attrs = raw.attributes as Record<string, unknown> | undefined;
@@ -910,7 +886,7 @@ export async function fetchDestinations(lang: Lang = "es"): Promise<AdaptedDesti
   return result.destinations;
 }
 
-/** Obtiene tours desde Collection Type /api/tours y banner (imageBanner) desde single type /api/tours-page. */
+/** Obtiene tours desde Collection Type /api/tours (el banner usa la imagen por defecto de la página). */
 export async function fetchTourPageData(lang: Lang = "es"): Promise<{
   destinations: AdaptedDestination[];
   imageBannerUrl: string | null;
@@ -920,20 +896,8 @@ export async function fetchTourPageData(lang: Lang = "es"): Promise<{
     const items = getToursArrayFromResponse(response as Record<string, unknown>);
     const destinations = items.map(adaptStrapiDestination);
 
-    let paginaDoc: Record<string, unknown> = {};
-    for (const url of STRAPI_TOURS_PAGE_URLS) {
-      const paginaRes = await fetchStrapi(url, { ...STRAPI_TOURS_FETCH_OPTIONS, lang });
-      if (!paginaRes?.error && paginaRes?.data != null) {
-        paginaDoc = (paginaRes.data ?? {}) as Record<string, unknown>;
-        if (Object.keys(paginaDoc).length > 0) break;
-      }
-    }
-    const imageBanner = paginaDoc.imageBanner;
-    const bannerUrl =
-      getMediaUrl(imageBanner) ||
-      getImageUrl(imageBanner as StrapiDestinationItem["image"]);
-    const imageBannerUrl = bannerUrl ? buildFullImageUrl(bannerUrl) : null;
-    return { destinations, imageBannerUrl };
+    // El single type de banner se eliminó en Strapi; la página usa su imagen por defecto.
+    return { destinations, imageBannerUrl: null };
   } catch (error) {
     console.error("Error fetching tours from Strapi:", error);
     return { destinations: [], imageBannerUrl: null };
@@ -943,7 +907,7 @@ export async function fetchTourPageData(lang: Lang = "es"): Promise<{
 /** @deprecated Usar fetchTourPageData */
 export const fetchDestinationPageData = fetchTourPageData;
 
-/** Obtiene destinos internacionales desde Collection Type /api/internationals y banner desde single type /api/international-page (imageBanner). */
+/** Obtiene destinos internacionales desde Collection Type /api/internationals (el banner usa la imagen por defecto de la página). */
 export async function fetchInternationalPageData(lang: Lang = "es"): Promise<{
   destinations: AdaptedDestination[];
   imageBannerUrl: string | null;
@@ -953,20 +917,8 @@ export async function fetchInternationalPageData(lang: Lang = "es"): Promise<{
     const items = getToursArrayFromResponse(response as Record<string, unknown>);
     const destinations = items.map(adaptStrapiDestination);
 
-    let paginaDoc: Record<string, unknown> = {};
-    for (const url of STRAPI_INTERNATIONAL_PAGE_URLS) {
-      const paginaRes = await fetchStrapi(url, { ...STRAPI_TOURS_FETCH_OPTIONS, lang });
-      if (!paginaRes?.error && paginaRes?.data != null) {
-        paginaDoc = (paginaRes.data ?? {}) as Record<string, unknown>;
-        if (Object.keys(paginaDoc).length > 0) break;
-      }
-    }
-    const imageBanner = paginaDoc.imageBanner;
-    const bannerUrl =
-      getMediaUrl(imageBanner) ||
-      getImageUrl(imageBanner as StrapiDestinationItem["image"]);
-    const imageBannerUrl = bannerUrl ? buildFullImageUrl(bannerUrl) : null;
-    return { destinations, imageBannerUrl };
+    // El single type de banner se eliminó en Strapi; la página usa su imagen por defecto.
+    return { destinations, imageBannerUrl: null };
   } catch (error) {
     console.error("Error fetching international from Strapi:", error);
     return { destinations: [], imageBannerUrl: null };
@@ -1270,7 +1222,7 @@ export async function fetchPackages(lang: Lang = "es"): Promise<AdaptedDestinati
   return result.packages;
 }
 
-/** Obtiene paquetes desde Collection Type /api/packages y banner desde single type /api/packages-page (imageBanner). */
+/** Obtiene paquetes desde Collection Type /api/packages (el banner usa la imagen por defecto de la página). */
 export async function fetchPackagesPageData(lang: Lang = "es"): Promise<{
   packages: AdaptedDestination[];
   imageBannerUrl: string | null;
@@ -1282,20 +1234,8 @@ export async function fetchPackagesPageData(lang: Lang = "es"): Promise<{
       adaptStrapiPackageItem(p),
     );
 
-    let paginaDoc: Record<string, unknown> = {};
-    for (const url of STRAPI_PACKAGES_PAGE_URLS) {
-      const paginaRes = await fetchStrapi(url, { ...STRAPI_TOURS_FETCH_OPTIONS, lang });
-      if (!paginaRes?.error && paginaRes?.data != null) {
-        paginaDoc = (paginaRes.data ?? {}) as Record<string, unknown>;
-        if (Object.keys(paginaDoc).length > 0) break;
-      }
-    }
-    const imageBanner = paginaDoc.imageBanner;
-    const bannerUrl =
-      getMediaUrl(imageBanner) ||
-      getImageUrl(imageBanner as StrapiDestinationItem["image"]);
-    const imageBannerUrl = bannerUrl ? buildFullImageUrl(bannerUrl) : null;
-    return { packages, imageBannerUrl };
+    // El single type de banner se eliminó en Strapi; la página usa su imagen por defecto.
+    return { packages, imageBannerUrl: null };
   } catch (error) {
     console.error("Error fetching packages from Strapi:", error);
     return { packages: [], imageBannerUrl: null };

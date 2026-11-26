@@ -761,7 +761,7 @@ export interface ApiInternationalInternational
 export interface ApiPackagePackage extends Struct.CollectionTypeSchema {
   collectionName: 'packages';
   info: {
-    displayName: 'Paquetes';
+    displayName: 'Paquetes Cl\u00E1sicos';
     pluralName: 'packages';
     singularName: 'package';
   };
