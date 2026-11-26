@@ -2420,6 +2420,43 @@ ul.info-list > li.info-list__item--wrap > span > span:last-of-type {
 }
 
 /* Nosotros: los glifos de flaticon se dibujan arriba de la línea base y quedaban ~6px altos dentro del círculo */
+/* Nosotros: botón dentro de una tarjeta de características (ej. Consulta el RNT).
+   Es el botón de contorno del sitio (main-btn filled-btn: píldora + ícono en círculo), en tamaño compacto para la tarjeta. */
+.fancy-icon-box-two .feature-link-btn {
+  margin-top: 22px;
+  padding: 3px 3px 3px 22px;
+  font-size: 15px;
+  text-transform: none; /* el tema pone mayúscula a cada palabra: "Consulta El RNT" */
+  border-color: rgba(28, 35, 31, 0.16);
+}
+
+.fancy-icon-box-two .feature-link-btn i {
+  width: 38px;
+  height: 38px;
+  margin-left: 14px;
+  font-size: 13px;
+  transition: background-color 0.3s ease, color 0.3s ease;
+}
+
+/* Hover/foco: verde oscuro (no el primario claro) para que el texto blanco pase contraste AA */
+.fancy-icon-box-two .feature-link-btn:hover,
+.fancy-icon-box-two .feature-link-btn:focus-visible {
+  color: #fff;
+  background-color: #3b7527;
+  border-color: #3b7527;
+}
+
+.fancy-icon-box-two .feature-link-btn:hover i,
+.fancy-icon-box-two .feature-link-btn:focus-visible i {
+  background-color: #fff;
+  color: #3b7527;
+}
+
+.fancy-icon-box-two .feature-link-btn:focus-visible {
+  outline: 2px solid #3b7527;
+  outline-offset: 3px;
+}
+
 .fancy-icon-box-two .icon i {
   display: block;
   line-height: 1;

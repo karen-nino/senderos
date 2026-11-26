@@ -97,6 +97,8 @@ export default async function About({ params }: { params: { lang: Lang } }) {
       icon: resolveIcon(f.icon),
       title: f.title || '',
       description: f.description || '',
+      href: undefined as string | undefined,
+      linkLabel: undefined as string | undefined,
     }))
     : t.defaultFeatures
 
@@ -149,6 +151,12 @@ export default async function About({ params }: { params: { lang: Lang } }) {
                           <div className="text">
                             <h3 className="title">{feat.title}</h3>
                             <p>{feat.description}</p>
+                            {feat.href && (
+                              <a href={feat.href} target="_blank" rel="noopener noreferrer" className="main-btn filled-btn feature-link-btn">
+                                {feat.linkLabel}
+                                <i className="fas fa-external-link-alt" aria-hidden></i>
+                              </a>
+                            )}
                           </div>
                         </div>
                       </div>

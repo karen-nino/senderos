@@ -1,5 +1,8 @@
 import type { Lang } from '@/lib/i18n'
 
+/** Consulta pública del Registro Nacional de Turismo (SECTUR), enlazada en Nosotros. */
+const RNT_URL = 'https://rnt-consulta.sectur.gob.mx/'
+
 /** Sección de la Política de Privacidad: título, párrafo, lista opcional y párrafo final opcional. */
 type PrivacySection = {
   title: string
@@ -297,11 +300,11 @@ const es = {
     metaDescription: 'Conoce al equipo de Senderos de Chiapas. Experiencias de viaje únicas, atención personalizada y años de experiencia en turismo en Chiapas.',
     featuresSub: 'Únete a nuestra comunidad',
     featuresTitle: 'Explora con nosotros y disfruta de las mejores experiencias',
-    featuresDescription: 'Descubre viajes únicos dentro y fuera de Chiapas con nosotros. Experiencias diseñadas a tu medida, atención personalizada y destinos inolvidables que se adaptan a tus intereses y presupuesto.',
+    featuresDescription: 'Descubre viajes únicos por Chiapas con nosotros. Experiencias diseñadas a tu medida, atención personalizada y destinos inolvidables que se adaptan a tus intereses y presupuesto.',
     defaultFeatures: [
       { icon: 'flaticon-gps', title: 'Experiencias y Tours', description: 'En zonas naturales y culturales.' },
       { icon: 'flaticon-biking-mountain', title: 'Actividades Turísticas', description: 'Rutas, regiones y actividades' },
-      { icon: 'flaticon-award', title: 'Certificados y Reconocimientos', description: 'Contamos con certificados y reconocimientos de calidad de servicio.' },
+      { icon: 'flaticon-award', title: 'Registro Nacional de Turismo', description: 'Estamos inscritos en el Registro Nacional de Turismo (RNT) de la Secretaría de Turismo.', href: RNT_URL, linkLabel: 'Consulta el RNT' },
       { icon: 'flaticon-best-price', title: 'Promociones Variadas y Flexibles', description: 'Buscamos adaptarnos a distintos intereses de viaje.' },
     ],
     whoSub: 'Quiénes Somos',
@@ -626,11 +629,11 @@ const en: Dict = {
     metaDescription: 'Meet the Senderos de Chiapas team. Unique travel experiences, personalized attention and years of tourism experience in Chiapas.',
     featuresSub: 'Join our community',
     featuresTitle: 'Explore with us and enjoy the best experiences',
-    featuresDescription: 'Discover unique trips in and beyond Chiapas with us. Tailor-made experiences, personalized attention and unforgettable destinations that fit your interests and budget.',
+    featuresDescription: 'Discover unique trips across Chiapas with us. Tailor-made experiences, personalized attention and unforgettable destinations that fit your interests and budget.',
     defaultFeatures: [
       { icon: 'flaticon-gps', title: 'Experiences and Tours', description: 'In natural and cultural areas.' },
       { icon: 'flaticon-biking-mountain', title: 'Tourist Activities', description: 'Routes, regions and activities' },
-      { icon: 'flaticon-award', title: 'Certifications and Awards', description: 'We hold certifications and awards for quality of service.' },
+      { icon: 'flaticon-award', title: 'National Tourism Registry', description: 'We are listed in Mexico’s National Tourism Registry (RNT) of the Ministry of Tourism.', href: RNT_URL, linkLabel: 'Check the RNT' },
       { icon: 'flaticon-best-price', title: 'Varied and Flexible Deals', description: 'We adapt to different travel interests.' },
     ],
     whoSub: 'Who We Are',
