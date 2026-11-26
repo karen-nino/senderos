@@ -168,7 +168,7 @@ const es = {
     notFound: 'Error 404',
   },
   cards: {
-    tagClassic: 'Clásico',
+    tagClassic: 'Emblemático',
     tagAdventure: 'Aventura',
     tagSeason: 'Temporada',
     tagTour: 'Tour',
@@ -190,7 +190,7 @@ const es = {
     noResults: 'No encontramos resultados que coincidan con tu búsqueda.',
   },
   home: {
-    classicSub: 'Paquetes Clásicos',
+    classicSub: 'Paquetes Emblemáticos',
     classicTitle: 'Recorre, disfruta y respira Chiapas',
     adventureSub: 'Paquetes de Aventura',
     adventureTitle: 'Rutas llenas de adrenalina para los más aventureros',
@@ -237,8 +237,8 @@ const es = {
     adventureLabel: 'De aventura',
     adventureTitle: 'Paquetes de Aventura',
     adventureSubtitle: 'Rutas llenas de adrenalina para los más aventureros',
-    classicLabel: 'Clásicos',
-    classicTitle: 'Paquetes Clásicos',
+    classicLabel: 'Emblemáticos',
+    classicTitle: 'Paquetes Emblemáticos',
     classicSubtitle: 'Las rutas imprescindibles para conocer Chiapas',
   },
   galleryPage: {
@@ -499,7 +499,7 @@ const en: Dict = {
     notFound: 'Error 404',
   },
   cards: {
-    tagClassic: 'Classic',
+    tagClassic: 'Signature',
     tagAdventure: 'Adventure',
     tagSeason: 'Seasonal',
     tagTour: 'Tour',
@@ -521,7 +521,7 @@ const en: Dict = {
     noResults: 'We couldn’t find results matching your search.',
   },
   home: {
-    classicSub: 'Classic Packages',
+    classicSub: 'Signature Packages',
     classicTitle: 'Explore, enjoy and breathe Chiapas',
     adventureSub: 'Adventure Packages',
     adventureTitle: 'Adrenaline-filled routes for the most adventurous',
@@ -568,8 +568,8 @@ const en: Dict = {
     adventureLabel: 'Adventure',
     adventureTitle: 'Adventure Packages',
     adventureSubtitle: 'Adrenaline-filled routes for the most adventurous',
-    classicLabel: 'Classics',
-    classicTitle: 'Classic Packages',
+    classicLabel: 'Signature',
+    classicTitle: 'Signature Packages',
     classicSubtitle: 'The must-see routes to get to know Chiapas',
   },
   galleryPage: {

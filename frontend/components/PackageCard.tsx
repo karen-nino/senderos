@@ -7,7 +7,7 @@ interface PackageCardProps {
   title: string
   image: string
   href: string
-  /** Etiqueta fija sobre la foto: "Clásico", "Aventura", "Temporada". */
+  /** Etiqueta fija sobre la foto: "Emblemático", "Aventura", "Temporada". */
   tag: string
   badge?: 'nuevo' | 'pocos_lugares' | 'agotado' | 'oculto'
   description?: string
