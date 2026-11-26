@@ -11,6 +11,26 @@
   },
   "pluginOptions": {},
   "attributes": {
+    "image": {
+      "type": "media",
+      "multiple": false,
+      "allowedTypes": [
+        "images",
+        "files",
+        "videos",
+        "audios"
+      ]
+    },
+    "imagesDetails": {
+      "type": "media",
+      "multiple": true,
+      "allowedTypes": [
+        "images",
+        "files",
+        "videos",
+        "audios"
+      ]
+    },
     "title": {
       "type": "string"
     },
@@ -31,6 +51,9 @@
     },
     "description": {
       "type": "text"
+    },
+    "minimum": {
+      "type": "string"
     },
     "pricePerPerson": {
       "type": "component",
@@ -57,26 +80,6 @@
     },
     "departureDate": {
       "type": "string"
-    },
-    "image": {
-      "type": "media",
-      "multiple": false,
-      "allowedTypes": [
-        "images",
-        "files",
-        "videos",
-        "audios"
-      ]
-    },
-    "imagesDetails": {
-      "type": "media",
-      "multiple": true,
-      "allowedTypes": [
-        "images",
-        "files",
-        "videos",
-        "audios"
-      ]
     },
     "calendarStart": {
       "type": "date"

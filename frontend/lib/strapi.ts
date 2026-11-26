@@ -22,8 +22,6 @@ const STRAPI_TOURS_FETCH_OPTIONS = { useToken: false } as const;
 const STRAPI_PACKAGES_POPULATE =
   "populate[itineraryItem][populate][activity]=*&populate[image]=true&populate[imagesDetails]=true&populate[mapItem]=true";
 const STRAPI_PACKAGES_URL = `/api/packages?${STRAPI_PACKAGES_POPULATE}`;
-/** Collection Type International (Strapi v5: GET /api/internationals). */
-const STRAPI_INTERNATIONALS_URL = `/api/internationals?${STRAPI_TOURS_POPULATE}`;
 /** Aplana attributes de Strapi v4 (o anidados) para que title, documentId, etc. queden en la raíz. */
 function normalizeTourItem(raw: Record<string, unknown>): StrapiDestinationItem {
   const attrs = raw.attributes as Record<string, unknown> | undefined;
@@ -338,7 +336,7 @@ export interface StrapiItineraryItem {
   note?: string | StrapiBlock | StrapiBlock[];
 }
 
-/** Formato de destino desde Strapi API /api/tours (Collection Type) y /api/international */
+/** Formato de destino desde Strapi API /api/tours (Collection Type) */
 export interface StrapiDestinationItem {
   id?: number;
   documentId?: string;
@@ -386,7 +384,7 @@ export interface StrapiDestinationItem {
     | { map?: string; title?: string }
     | Array<{ map?: string; title?: string }>;
   badge?: string;
-  /** Ruta: en Destinations (tours) es Blocks; en International puede ser String */
+  /** Ruta: en Destinations (tours) es Blocks; también puede venir como String */
   route?: string | StrapiBlock | StrapiBlock[];
   transport?: string;
   /** En Tour es ahora un componente repetible (`departure.departure-option`); en otros content-types sigue siendo string. */
@@ -416,7 +414,7 @@ export interface StrapiDestinationItem {
   itineraryItem?: StrapiItineraryItem[];
 }
 
-/** Formato adaptado para DestinationItem / InternationalItem */
+/** Formato adaptado para DestinationItem */
 export interface AdaptedDestination {
   title: string;
   description: string;
@@ -431,7 +429,7 @@ export interface AdaptedDestination {
   duration?: string;
   /** Valores internos: nuevo | pocos_lugares | agotado | oculto */
   badge?: "nuevo" | "pocos_lugares" | "agotado" | "oculto";
-  /** Campos específicos de International desde Strapi */
+  /** Ruta, transporte y salida desde Strapi */
   route?: string;
   transport?: string;
   departure?: string;
@@ -849,7 +847,7 @@ function stripZeroCents(price: string | undefined): string | undefined {
   return price?.replace(/\.00(?!\d)/g, "");
 }
 
-/** Adapta un item de Strapi al formato de DestinationItem / InternationalItem */
+/** Adapta un item de Strapi al formato de DestinationItem */
 export function adaptStrapiDestination(
   d: StrapiDestinationItem,
 ): AdaptedDestination {
@@ -906,24 +904,6 @@ export async function fetchTourPageData(lang: Lang = "es"): Promise<{
 
 /** @deprecated Usar fetchTourPageData */
 export const fetchDestinationPageData = fetchTourPageData;
-
-/** Obtiene destinos internacionales desde Collection Type /api/internationals (el banner usa la imagen por defecto de la página). */
-export async function fetchInternationalPageData(lang: Lang = "es"): Promise<{
-  destinations: AdaptedDestination[];
-  imageBannerUrl: string | null;
-}> {
-  try {
-    const response = await fetchStrapi(STRAPI_INTERNATIONALS_URL, { ...STRAPI_TOURS_FETCH_OPTIONS, lang });
-    const items = getToursArrayFromResponse(response as Record<string, unknown>);
-    const destinations = items.map(adaptStrapiDestination);
-
-    // El single type de banner se eliminó en Strapi; la página usa su imagen por defecto.
-    return { destinations, imageBannerUrl: null };
-  } catch (error) {
-    console.error("Error fetching international from Strapi:", error);
-    return { destinations: [], imageBannerUrl: null };
-  }
-}
 
 /** Formato de ítem del single type Package en Strapi */
 export interface StrapiPackageItem {
@@ -992,7 +972,7 @@ function blocksToSingleString(
   return list.join(" • ");
 }
 
-/** Normaliza route desde Strapi: puede venir como string (International) o Blocks (Destinations/tours) */
+/** Normaliza route desde Strapi: puede venir como string o Blocks (Destinations/tours) */
 function routeToStr(
   route: string | StrapiBlock | StrapiBlock[] | undefined,
 ): string | undefined {
@@ -1508,24 +1488,6 @@ export interface AdaptedDestinationDetail {
   }>;
 }
 
-/** Formato para página de detalle de destino internacional */
-export interface AdaptedInternationalDetail {
-  title: string;
-  description: string;
-  image: string;
-  imagesDetails: string[];
-  price: string;
-  duration: string;
-  accommodation?: string;
-  departureDate?: string;
-  map?: string;
-  route?: string;
-  transport?: string;
-  departure?: string;
-  includes?: string[];
-  location?: string;
-}
-
 function getImagesDetailsUrls(
   imagesDetails: StrapiDestinationItem["imagesDetails"],
 ): string[] {
@@ -1763,30 +1725,6 @@ function adaptToDestinationDetail(
     })(),
     includes: blocksToList(d.includes),
     itinerary: itinerary?.length ? itinerary : undefined,
-  };
-}
-
-function adaptToInternationalDetail(
-  d: StrapiDestinationItem,
-): AdaptedInternationalDetail {
-  const imageUrl = getImageUrl(d.image);
-  const fullImageUrl = imageUrl ? buildFullImageUrl(imageUrl) : FALLBACK_IMAGE;
-  const imagesDetails = getImagesDetailsUrls(d.imagesDetails);
-  return {
-    title: d.title ?? "",
-    description: descriptionFromBlocks(d.description),
-    image: fullImageUrl,
-    imagesDetails,
-    price: stripZeroCents(d.price) ?? "Consultar",
-    duration: d.duration ?? "Variable",
-    accommodation: d.accommodation,
-    departureDate: d.departureDate,
-    map: d.map,
-    route: routeToStr(d.route),
-    transport: d.transport,
-    departure: extractDepartureString(d.departure),
-    includes: blocksToList(d.includes),
-    location: routeToStr(d.route) ?? extractDepartureString(d.departure) ?? undefined,
   };
 }
 
@@ -2204,28 +2142,3 @@ export async function fetchTourBySlug(
 /** @deprecated Usar fetchTourBySlug */
 export const fetchDestinationBySlug = fetchTourBySlug;
 
-/** Obtiene un destino internacional por slug desde Collection Type /api/internationals. */
-export async function fetchInternationalBySlug(
-  slug: string,
-  lang: Lang = "es",
-): Promise<AdaptedInternationalDetail | null> {
-  try {
-    const response = await fetchStrapi(STRAPI_INTERNATIONALS_URL, { ...STRAPI_TOURS_FETCH_OPTIONS, lang, allTitles: true });
-    if (response?.error) return null;
-    const items = getToursArrayFromResponse(response as Record<string, unknown>);
-    const normalizedSlug = slug.toLowerCase().replace(/\s+/g, "-");
-    const item = items.find((d) => {
-      const fromLink = getSlugFromLink(d.link);
-      return (
-        fromLink.toLowerCase() === normalizedSlug ||
-        entryTitles(d).some((t) => slugify(t) === normalizedSlug) ||
-        fromLink.toLowerCase().replace(/\s+/g, "-") === normalizedSlug
-      );
-    });
-    if (item) return adaptToInternationalDetail(item);
-    return null;
-  } catch (error) {
-    console.error("Error fetching international by slug from Strapi:", error);
-    return null;
-  }
-}

@@ -4,13 +4,33 @@
   "info": {
     "singularName": "package",
     "pluralName": "packages",
-    "displayName": "Paquetes Clásicos"
+    "displayName": "Paquetes Emblemáticos"
   },
   "options": {
     "draftAndPublish": true
   },
   "pluginOptions": {},
   "attributes": {
+    "image": {
+      "type": "media",
+      "multiple": false,
+      "allowedTypes": [
+        "images",
+        "files",
+        "videos",
+        "audios"
+      ]
+    },
+    "imagesDetails": {
+      "type": "media",
+      "multiple": true,
+      "allowedTypes": [
+        "images",
+        "files",
+        "videos",
+        "audios"
+      ]
+    },
     "title": {
       "type": "string"
     },
@@ -32,6 +52,14 @@
     "departure": {
       "type": "string"
     },
+    "minimum": {
+      "type": "string"
+    },
+    "pricePerPerson": {
+      "type": "component",
+      "component": "prices.price-per-person",
+      "repeatable": true
+    },
     "includes": {
       "type": "blocks"
     },
@@ -49,26 +77,6 @@
     },
     "departureDate": {
       "type": "string"
-    },
-    "image": {
-      "type": "media",
-      "multiple": false,
-      "allowedTypes": [
-        "images",
-        "files",
-        "videos",
-        "audios"
-      ]
-    },
-    "imagesDetails": {
-      "type": "media",
-      "multiple": true,
-      "allowedTypes": [
-        "images",
-        "files",
-        "videos",
-        "audios"
-      ]
     },
     "badge": {
       "type": "enumeration",

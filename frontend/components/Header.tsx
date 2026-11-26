@@ -124,9 +124,6 @@ export default function Header() {
                     <li className="menu-item">
                       <Link href={to('/paquetes')} onClick={closeMenu}>{t.packages}</Link>
                     </li>
-                    {/* <li className="menu-item">
-                      <Link href="/internacional" onClick={closeMenu}>Internacional</Link>
-                    </li> */}
                     {/* <li className="menu-item has-children">
                       <a href="#">Destinos Info</a>
                       <ul className="sub-menu">

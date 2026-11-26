@@ -510,6 +510,7 @@ export interface ApiAdventureAdventure extends Struct.CollectionTypeSchema {
     > &
       Schema.Attribute.Private;
     mapItem: Schema.Attribute.Component<'map.map-item', true>;
+    minimum: Schema.Attribute.String;
     noIncludes: Schema.Attribute.Blocks;
     pricePerPerson: Schema.Attribute.Component<'prices.price-per-person', true>;
     publishedAt: Schema.Attribute.DateTime;
@@ -645,8 +646,10 @@ export interface ApiHolidayHoliday extends Struct.CollectionTypeSchema {
     > &
       Schema.Attribute.Private;
     mapItem: Schema.Attribute.Component<'map.map-item', true>;
+    minimum: Schema.Attribute.String;
     price: Schema.Attribute.String;
     priceInternational: Schema.Attribute.String;
+    pricePerPerson: Schema.Attribute.Component<'prices.price-per-person', true>;
     publishedAt: Schema.Attribute.DateTime;
     route: Schema.Attribute.Blocks;
     subtitle: Schema.Attribute.String;
@@ -710,58 +713,10 @@ export interface ApiHomeHome extends Struct.SingleTypeSchema {
   };
 }
 
-export interface ApiInternationalInternational
-  extends Struct.CollectionTypeSchema {
-  collectionName: 'internationals';
-  info: {
-    displayName: 'Internacional';
-    pluralName: 'internationals';
-    singularName: 'international';
-  };
-  options: {
-    draftAndPublish: true;
-  };
-  attributes: {
-    accommodation: Schema.Attribute.String;
-    badge: Schema.Attribute.Enumeration<
-      ['nuevo', 'pocos_lugares', 'agotado', 'oculto']
-    >;
-    createdAt: Schema.Attribute.DateTime;
-    createdBy: Schema.Attribute.Relation<'oneToOne', 'admin::user'> &
-      Schema.Attribute.Private;
-    departure: Schema.Attribute.String;
-    departureDate: Schema.Attribute.String;
-    description: Schema.Attribute.Text;
-    duration: Schema.Attribute.String;
-    home: Schema.Attribute.Boolean;
-    image: Schema.Attribute.Media<'images' | 'files' | 'videos' | 'audios'>;
-    imagesDetails: Schema.Attribute.Media<
-      'images' | 'files' | 'videos' | 'audios',
-      true
-    >;
-    includes: Schema.Attribute.Blocks;
-    locale: Schema.Attribute.String & Schema.Attribute.Private;
-    localizations: Schema.Attribute.Relation<
-      'oneToMany',
-      'api::international.international'
-    > &
-      Schema.Attribute.Private;
-    price: Schema.Attribute.String;
-    publishedAt: Schema.Attribute.DateTime;
-    route: Schema.Attribute.Blocks;
-    subtitle: Schema.Attribute.String;
-    title: Schema.Attribute.String;
-    transport: Schema.Attribute.String;
-    updatedAt: Schema.Attribute.DateTime;
-    updatedBy: Schema.Attribute.Relation<'oneToOne', 'admin::user'> &
-      Schema.Attribute.Private;
-  };
-}
-
 export interface ApiPackagePackage extends Struct.CollectionTypeSchema {
   collectionName: 'packages';
   info: {
-    displayName: 'Paquetes Cl\u00E1sicos';
+    displayName: 'Paquetes Emblem\u00E1ticos';
     pluralName: 'packages';
     singularName: 'package';
   };
@@ -797,8 +752,10 @@ export interface ApiPackagePackage extends Struct.CollectionTypeSchema {
     > &
       Schema.Attribute.Private;
     mapItem: Schema.Attribute.Component<'map.map-item', true>;
+    minimum: Schema.Attribute.String;
     price: Schema.Attribute.String;
     priceInternational: Schema.Attribute.String;
+    pricePerPerson: Schema.Attribute.Component<'prices.price-per-person', true>;
     publishedAt: Schema.Attribute.DateTime;
     route: Schema.Attribute.Blocks;
     subtitle: Schema.Attribute.String;
@@ -1371,7 +1328,6 @@ declare module '@strapi/strapi' {
       'api::gallery.gallery': ApiGalleryGallery;
       'api::holiday.holiday': ApiHolidayHoliday;
       'api::home.home': ApiHomeHome;
-      'api::international.international': ApiInternationalInternational;
       'api::package.package': ApiPackagePackage;
       'api::tour.tour': ApiTourTour;
       'plugin::content-releases.release': PluginContentReleasesRelease;

@@ -56,12 +56,6 @@ const STATIC_ROUTES_ES: MetadataRoute.Sitemap = [
     priority: 0.7,
   },
   {
-    url: `${SITE_URL}/internacional`,
-    lastModified: new Date(),
-    changeFrequency: "weekly",
-    priority: 0.8,
-  },
-  {
     url: `${SITE_URL}/tours`,
     lastModified: new Date(),
     changeFrequency: "weekly",

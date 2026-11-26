@@ -1788,15 +1788,13 @@ ul.info-list > li.info-list__item--wrap > span > span:last-of-type {
   font-weight: 600;
 }
 
-/* Badge píldora en TourItem e InternationalItem */
-.single-service-item .destination-img-wrapper,
-.single-service-item .international-img-wrapper {
+/* Badge píldora en TourItem */
+.single-service-item .destination-img-wrapper {
   position: relative;
 }
 
 /* Imágenes 370x250 fijas en desktop; responsive sin recortar en mobile/tablet */
-.places-section .destination-img-wrapper,
-.places-section .international-img-wrapper {
+.places-section .destination-img-wrapper {
   width: 370px;
   min-width: 370px;
   max-width: 370px;
@@ -1816,8 +1814,7 @@ ul.info-list > li.info-list__item--wrap > span > span:last-of-type {
 
 /* Mobile/tablet: ajustar al ancho de la tarjeta manteniendo proporción 370/250 */
 @media (max-width: 575.98px) {
-  .places-section .destination-img-wrapper,
-  .places-section .international-img-wrapper {
+  .places-section .destination-img-wrapper {
     width: 100%;
     min-width: 0;
     max-width: 100%;
@@ -1890,9 +1887,7 @@ ul.info-list > li.info-list__item--wrap > span > span:last-of-type {
 }
 
 .single-service-item:has(.destination-badge--agotado) .content,
-.single-service-item:has(.destination-badge--agotado) .destination-img-wrapper,
-.single-service-item:has(.destination-badge--agotado)
-  .international-img-wrapper {
+.single-service-item:has(.destination-badge--agotado) .destination-img-wrapper {
   opacity: 0.6;
   transition: opacity 0.3s ease;
 }
@@ -2029,9 +2024,8 @@ ul.info-list > li.info-list__item--wrap > span > span:last-of-type {
   transition: color 0.3s ease;
 }
 
-/* Estilos para información de fecha y precio en TourItem e InternationalItem */
-.single-service-item .content .destination-info,
-.single-service-item .content .international-info {
+/* Estilos para información de fecha y precio en TourItem */
+.single-service-item .content .destination-info {
   display: flex;
   flex-direction: column;
   gap: 12px;
@@ -2039,8 +2033,7 @@ ul.info-list > li.info-list__item--wrap > span > span:last-of-type {
   padding: 0;
 }
 
-.single-service-item .content .destination-info .departure-date,
-.single-service-item .content .international-info .departure-date {
+.single-service-item .content .destination-info .departure-date {
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -2051,8 +2044,7 @@ ul.info-list > li.info-list__item--wrap > span > span:last-of-type {
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
 }
 
-.single-service-item .content .destination-info .departure-date .label,
-.single-service-item .content .international-info .departure-date .label {
+.single-service-item .content .destination-info .departure-date .label {
   color: #484848; /* text-color */
   font-size: 12px;
   font-weight: 500;
@@ -2060,52 +2052,24 @@ ul.info-list > li.info-list__item--wrap > span > span:last-of-type {
   letter-spacing: 0.5px;
 }
 
-.single-service-item .content .destination-info .departure-date .value-wrapper,
-.single-service-item
-  .content
-  .international-info
-  .departure-date
-  .value-wrapper {
+.single-service-item .content .destination-info .departure-date .value-wrapper {
   display: flex;
   align-items: center;
   gap: 8px;
 }
 
-.single-service-item
-  .content
-  .destination-info
-  .departure-date
-  .value-wrapper
-  i,
-.single-service-item
-  .content
-  .international-info
-  .departure-date
-  .value-wrapper
-  i {
+.single-service-item .content .destination-info .departure-date .value-wrapper i {
   color: #63ab45; /* primary-color */
   font-size: 16px;
 }
 
-.single-service-item
-  .content
-  .destination-info
-  .departure-date
-  .value-wrapper
-  .value,
-.single-service-item
-  .content
-  .international-info
-  .departure-date
-  .value-wrapper
-  .value {
+.single-service-item .content .destination-info .departure-date .value-wrapper .value {
   color: #1c231f; /* title-color */
   font-size: 14px;
   font-weight: 600;
 }
 
-.single-service-item .content .destination-info .price,
-.single-service-item .content .international-info .price {
+.single-service-item .content .destination-info .price {
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -2116,8 +2080,7 @@ ul.info-list > li.info-list__item--wrap > span > span:last-of-type {
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
 }
 
-.single-service-item .content .destination-info .price .label,
-.single-service-item .content .international-info .price .label {
+.single-service-item .content .destination-info .price .label {
   color: #484848; /* text-color */
   font-size: 12px;
   font-weight: 500;
@@ -2125,15 +2088,13 @@ ul.info-list > li.info-list__item--wrap > span > span:last-of-type {
   letter-spacing: 0.5px;
 }
 
-.single-service-item .content .destination-info .price .price-amount,
-.single-service-item .content .international-info .price .price-amount {
+.single-service-item .content .destination-info .price .price-amount {
   color: #63ab45; /* primary-color */
   font-weight: 600;
   font-size: 18px;
 }
 
-/* Precio destacado - estilo outline suave (Internacional y Destinos) */
-.single-service-item .content .international-info .price.price--highlight,
+/* Precio destacado - estilo outline suave (Destinos) */
 .single-service-item .content .destination-info .price.price--highlight {
   flex-direction: column;
   align-items: center;
@@ -2148,11 +2109,6 @@ ul.info-list > li.info-list__item--wrap > span > span:last-of-type {
   box-shadow: none;
 }
 
-.single-service-item
-  .content
-  .international-info
-  .price.price--highlight
-  .label,
 .single-service-item .content .destination-info .price.price--highlight .label {
   color: #5a6b54;
   font-size: 10px;
@@ -2161,16 +2117,7 @@ ul.info-list > li.info-list__item--wrap > span > span:last-of-type {
   letter-spacing: 1px;
 }
 
-.single-service-item
-  .content
-  .international-info
-  .price.price--highlight
-  .price-amount,
-.single-service-item
-  .content
-  .destination-info
-  .price.price--highlight
-  .price-amount {
+.single-service-item .content .destination-info .price.price--highlight .price-amount {
   font-size: 26px;
   font-weight: 800;
   color: #3d7a2e;
@@ -2183,8 +2130,7 @@ ul.info-list > li.info-list__item--wrap > span > span:last-of-type {
   display: inline;
 }
 
-.single-service-item .content .destination-info .accommodation,
-.single-service-item .content .international-info .accommodation {
+.single-service-item .content .destination-info .accommodation {
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -2195,8 +2141,7 @@ ul.info-list > li.info-list__item--wrap > span > span:last-of-type {
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
 }
 
-.single-service-item .content .destination-info .accommodation .label,
-.single-service-item .content .international-info .accommodation .label {
+.single-service-item .content .destination-info .accommodation .label {
   color: #484848; /* text-color */
   font-size: 12px;
   font-weight: 500;
@@ -2204,15 +2149,13 @@ ul.info-list > li.info-list__item--wrap > span > span:last-of-type {
   letter-spacing: 0.5px;
 }
 
-.single-service-item .content .destination-info .accommodation .value,
-.single-service-item .content .international-info .accommodation .value {
+.single-service-item .content .destination-info .accommodation .value {
   color: #1c231f; /* title-color */
   font-size: 14px;
   font-weight: 600;
 }
 
-.single-service-item .content .destination-info .duration,
-.single-service-item .content .international-info .duration {
+.single-service-item .content .destination-info .duration {
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -2223,8 +2166,7 @@ ul.info-list > li.info-list__item--wrap > span > span:last-of-type {
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
 }
 
-.single-service-item .content .destination-info .duration .label,
-.single-service-item .content .international-info .duration .label {
+.single-service-item .content .destination-info .duration .label {
   color: #484848; /* text-color */
   font-size: 12px;
   font-weight: 500;
@@ -2232,48 +2174,13 @@ ul.info-list > li.info-list__item--wrap > span > span:last-of-type {
   letter-spacing: 0.5px;
 }
 
-.single-service-item .content .destination-info .duration .value,
-.single-service-item .content .international-info .duration .value {
+.single-service-item .content .destination-info .duration .value {
   color: #1c231f; /* title-color */
   font-size: 14px;
   font-weight: 600;
 }
 
-/* International: nuevos campos Strapi (departure, route, transport, includes) */
-.single-service-item .content .international-info .departure,
-.single-service-item .content .international-info .route,
-.single-service-item .content .international-info .transport,
-.single-service-item .content .international-info .includes {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  width: 100%;
-  padding: 10px 15px;
-  background-color: #f9f9f7; /* gray-color */
-  border-radius: 5px;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
-}
-
-.single-service-item .content .international-info .departure .label,
-.single-service-item .content .international-info .route .label,
-.single-service-item .content .international-info .transport .label,
-.single-service-item .content .international-info .includes .label {
-  color: #484848; /* text-color */
-  font-size: 12px;
-  font-weight: 500;
-  text-transform: uppercase;
-  letter-spacing: 0.5px;
-}
-
-.single-service-item .content .international-info .departure .value,
-.single-service-item .content .international-info .route .value,
-.single-service-item .content .international-info .transport .value {
-  color: #1c231f; /* title-color */
-  font-size: 14px;
-  font-weight: 600;
-}
-
-/* Destination (TourItem): mismo diseño que international para departure y transport */
+/* Destination (TourItem): departure y transport */
 .single-service-item .content .destination-info .departure,
 .single-service-item .content .destination-info .transport {
   display: flex;
@@ -2335,54 +2242,7 @@ ul.info-list > li.info-list__item--wrap > span > span:last-of-type {
 }
 
 /* Incluye: lista vertical */
-.single-service-item .content .international-info .includes {
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 8px;
-}
-
-.single-service-item .content .international-info .includes .includes-list {
-  margin: 0;
-  padding-left: 0;
-  list-style: none;
-  width: 100%;
-}
-
-.single-service-item
-  .content
-  .international-info
-  .includes
-  .includes-list__item {
-  color: #1c231f; /* title-color */
-  font-size: 14px;
-  font-weight: 600;
-  margin-bottom: 4px;
-  padding-left: 24px;
-  position: relative;
-}
-
-.single-service-item
-  .content
-  .international-info
-  .includes
-  .includes-list__item::before {
-  content: "✓";
-  position: absolute;
-  left: 0;
-  color: #63ab45;
-  font-weight: 700;
-  font-size: 16px;
-}
-
-.single-service-item
-  .content
-  .international-info
-  .includes
-  .includes-list__item:last-child {
-  margin-bottom: 0;
-}
-
-/* Incluye en destination-info (mismo estilo que international) */
+/* Incluye en destination-info */
 .single-service-item .content .destination-info .includes {
   flex-direction: column;
   align-items: flex-start;
@@ -4380,7 +4240,7 @@ html:has(.gallery-intro__nav) {
   }
 }
 
-/* Buscador genérico (tours, paquetes, internacional) */
+/* Buscador genérico (tours y paquetes) */
 .tours-filters {
   margin-bottom: 50px;
   display: flex;

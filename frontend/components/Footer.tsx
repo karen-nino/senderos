@@ -84,7 +84,6 @@ export default function Footer() {
                     <ul className="footer-widget-nav">
                       <li><a href={to('/tours')}>{t.tours}</a></li>
                       <li><a href={to('/paquetes')}>{t.packages}</a></li>
-                      <li><a href={to('/internacional')}>{t.international}</a></li>
                       <li><Link href={to('/nosotros')}>{t.about}</Link></li>
                     </ul>
                     <ul className="footer-widget-nav">
