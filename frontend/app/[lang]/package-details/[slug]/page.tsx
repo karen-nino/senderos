@@ -58,6 +58,7 @@ const FALLBACK = {
   departure: undefined as string | undefined,
   transport: undefined as string | undefined,
   minimum: undefined as string | undefined,
+  departureDate: undefined as string | undefined,
 }
 
 interface PageProps {
@@ -225,6 +226,8 @@ export default async function PaqueteDetailPage({ params }: PageProps) {
                       price={pkg.price}
                       priceInternational={pkg.priceInternational}
                       pricePerPerson={pkg.pricePerPerson}
+                      // Temporada: la fecha de salida es la del paquete, el modal no la pregunta
+                      fixedDate={kind === 'season' ? { text: pkg.departureDate, start: pkg.calendarStart, end: pkg.calendarEnd } : undefined}
                       title={pkg.title}
                       kind={kind}
                     />
@@ -469,6 +472,8 @@ export default async function PaqueteDetailPage({ params }: PageProps) {
                             price={pkg.price}
                             priceInternational={pkg.priceInternational}
                             pricePerPerson={pkg.pricePerPerson}
+                            // Temporada: la fecha de salida es la del paquete, el modal no la pregunta
+                            fixedDate={kind === 'season' ? { text: pkg.departureDate, start: pkg.calendarStart, end: pkg.calendarEnd } : undefined}
                             title={pkg.title}
                             kind={kind}
                           />

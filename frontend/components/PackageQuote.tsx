@@ -23,7 +23,14 @@ interface PackageQuoteProps {
    * Sin tabla por grupo, el contador del modal va de 1 persona en adelante.
    */
   kind?: PackageKind
+  /**
+   * Fecha fija del paquete (temporada): el modal no pide fecha y manda esta en el mensaje.
+   * text es departureDate de Strapi; start/end (YYYY-MM-DD) se usan si no hay text.
+   */
+  fixedDate?: FixedDate
 }
+
+type FixedDate = { text?: string; start?: string; end?: string }
 
 export type PackageKind = 'adventure' | 'classic' | 'season'
 
@@ -74,7 +81,7 @@ function peopleRange(tiers: Tier[] | null, fallbackMax: number): { min: number; 
  * que abre WhatsApp con todo en el mensaje. Con tabla de precio por grupo (y siempre en aventura) la caja solo
  * muestra el botón; sin tabla, muestra también el precio general.
  */
-export default function PackageQuote({ price, priceInternational, pricePerPerson, title, kind = 'season' }: PackageQuoteProps) {
+export default function PackageQuote({ price, priceInternational, pricePerPerson, title, kind = 'season', fixedDate }: PackageQuoteProps) {
   const tiers = useMemo(() => buildTiers(pricePerPerson), [pricePerPerson])
   const t = useDict().quote
   const dialogRef = useRef<HTMLDialogElement>(null)
@@ -94,6 +101,7 @@ export default function PackageQuote({ price, priceInternational, pricePerPerson
         dialogRef={dialogRef}
         title={title}
         tiers={tiers}
+        fixedDate={fixedDate}
         copy={{ eyebrow: MODAL_EYEBROW[kind](t), emoji: MODAL_EMOJI[kind] }}
       />
     </li>
@@ -161,6 +169,26 @@ function calendarFormatters(t: QuoteText) {
   }
 }
 
+/** "2026-12-20" → fecha local (new Date("2026-12-20") sería UTC y en México mostraría el día anterior). */
+function parseYmd(value: string | undefined): Date | null {
+  const m = value?.match(/^(\d{4})-(\d{2})-(\d{2})$/)
+  return m ? new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3])) : null
+}
+
+/** Texto de la fecha fija: departureDate tal cual (o formateada si es YYYY-MM-DD); si no, el rango del calendario. */
+function fixedDateLabel(fixed: FixedDate, fmt: (d: Date) => string): string {
+  const text = fixed.text?.trim()
+  if (text) {
+    const asDate = parseYmd(text)
+    return asDate ? fmt(asDate) : text
+  }
+  const start = parseYmd(fixed.start)
+  const end = parseYmd(fixed.end)
+  if (start && end && end.getTime() !== start.getTime()) return `${fmt(start)} – ${fmt(end)}`
+  const single = start ?? end
+  return single ? fmt(single) : ''
+}
+
 function startOfToday(): Date {
   const now = new Date()
   return new Date(now.getFullYear(), now.getMonth(), now.getDate())
@@ -170,10 +198,11 @@ function startOfToday(): Date {
  * Modal de cotización de paquetes (aventura, emblemáticos y temporada): contador de personas, fecha de salida y motivo opcional;
  * abre WhatsApp con todo en el mensaje.
  */
-function QuoteModal({ dialogRef, title, tiers, copy }: {
+function QuoteModal({ dialogRef, title, tiers, fixedDate, copy }: {
   dialogRef: RefObject<HTMLDialogElement>
   title: string
   tiers: Tier[] | null
+  fixedDate?: FixedDate
   copy: { eyebrow: string; emoji: string }
 }) {
   const { min: minPeople, max: maxPeople } = peopleRange(tiers, 30)
@@ -197,10 +226,11 @@ function QuoteModal({ dialogRef, title, tiers, copy }: {
 
   const handleSubmit = (e: FormEvent) => {
     e.preventDefault()
-    if (!departure) {
+    if (!fixedDate && !departure) {
       setDateError(true)
       return
     }
+    const fixedLabel = fixedDate ? fixedDateLabel(fixedDate, fmt) : ''
     // "Otro" sin texto se manda como "Otro": así el mensaje no pierde lo que se marcó en el modal
     const motive = reason === t.otherReason ? otherReason.trim() || t.otherReason : reason
     const message = [
@@ -208,7 +238,9 @@ function QuoteModal({ dialogRef, title, tiers, copy }: {
       '',
       `${copy.emoji} *${title.trim()}*`,
       `- ${t.msgPeople(people)}`,
-      `- ${t.msgDate}: ${fmt(departure)}`,
+      ...(fixedDate
+        ? fixedLabel ? [`- ${t.msgDepartureDate}: ${fixedLabel}`] : []
+        : departure ? [`- ${t.msgDate}: ${fmt(departure)}`] : []),
       ...(motive ? [`- ${t.msgReason}: ${motive}`] : []),
     ].join('\n')
     window.open(whatsappHref(message), '_blank', 'noopener,noreferrer')
@@ -267,46 +299,51 @@ function QuoteModal({ dialogRef, title, tiers, copy }: {
           </div>
         </div>
 
-        <hr className="quote-modal__divider" />
+        {/* Temporada: la fecha es la del paquete, no se pregunta */}
+        {!fixedDate && (
+          <>
+            <hr className="quote-modal__divider" />
 
-        <fieldset className="quote-modal__field">
-          <legend className="quote-modal__label">
-            {t.whenLabel}
-            <span className="quote-modal__subtitle">{t.whenHint}</span>
-          </legend>
-          {/* Tarjeta de fondo claro para que el calendario se distinga del resto del modal */}
-          <div className="quote-modal__calendar-card">
-            <DayPicker
-              className="quote-modal__calendar"
-              mode="single"
-              locale={lang === 'en' ? enUS : es}
-              weekStartsOn={0}
-              navLayout="around"
-              showOutsideDays
-              formatters={calendarFormatters(t)}
-              selected={departure}
-              onSelect={(d) => { setDeparture(d); if (d) setDateError(false) }}
-              month={month}
-              onMonthChange={setMonth}
-              disabled={[{ before: today }, isOtherMonth]}
-              startMonth={today}
-            />
-          </div>
-          {/* Fecha elegida (o aviso si falta) en su propia caja, fuera del calendario */}
-          <div className={`quote-modal__selection${dateError ? ' quote-modal__selection--error' : ''}`} aria-live="polite">
-            {departure ? (
-              <>
-                <span>
-                  <i className="far fa-calendar-alt" aria-hidden></i>
-                  <span>{t.desiredDate} <strong>{fmt(departure)}</strong></span>
-                </span>
-                <button type="button" className="quote-modal__clear" onClick={() => setDeparture(undefined)}>{t.change}</button>
-              </>
-            ) : dateError && (
-              <span role="alert">{t.dateError}</span>
-            )}
-          </div>
-        </fieldset>
+            <fieldset className="quote-modal__field">
+              <legend className="quote-modal__label">
+                {t.whenLabel}
+                <span className="quote-modal__subtitle">{t.whenHint}</span>
+              </legend>
+              {/* Tarjeta de fondo claro para que el calendario se distinga del resto del modal */}
+              <div className="quote-modal__calendar-card">
+                <DayPicker
+                  className="quote-modal__calendar"
+                  mode="single"
+                  locale={lang === 'en' ? enUS : es}
+                  weekStartsOn={0}
+                  navLayout="around"
+                  showOutsideDays
+                  formatters={calendarFormatters(t)}
+                  selected={departure}
+                  onSelect={(d) => { setDeparture(d); if (d) setDateError(false) }}
+                  month={month}
+                  onMonthChange={setMonth}
+                  disabled={[{ before: today }, isOtherMonth]}
+                  startMonth={today}
+                />
+              </div>
+              {/* Fecha elegida (o aviso si falta) en su propia caja, fuera del calendario */}
+              <div className={`quote-modal__selection${dateError ? ' quote-modal__selection--error' : ''}`} aria-live="polite">
+                {departure ? (
+                  <>
+                    <span>
+                      <i className="far fa-calendar-alt" aria-hidden></i>
+                      <span>{t.desiredDate} <strong>{fmt(departure)}</strong></span>
+                    </span>
+                    <button type="button" className="quote-modal__clear" onClick={() => setDeparture(undefined)}>{t.change}</button>
+                  </>
+                ) : dateError && (
+                  <span role="alert">{t.dateError}</span>
+                )}
+              </div>
+            </fieldset>
+          </>
+        )}
 
         <hr className="quote-modal__divider" />
 

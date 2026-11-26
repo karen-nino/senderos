@@ -89,6 +89,7 @@ const es = {
     msgIntroNamed: (name: string) => `Hola 👋, soy ${name} y me gustaría cotizar el siguiente paquete:`,
     msgPeople: (n: number) => `${n} ${n === 1 ? 'Persona' : 'Personas'}`,
     msgDate: 'Fecha deseada',
+    msgDepartureDate: 'Fecha de salida',
     msgReason: 'Motivo del viaje',
   },
   tour: {
@@ -417,6 +418,7 @@ const en: Dict = {
     msgIntroNamed: (name: string) => `Hi 👋, I’m ${name} and I’d like a quote for the following package:`,
     msgPeople: (n: number) => `${n} ${n === 1 ? 'Person' : 'People'}`,
     msgDate: 'Preferred date',
+    msgDepartureDate: 'Departure date',
     msgReason: 'Reason for the trip',
   },
   tour: {
