@@ -20,6 +20,13 @@ const nextConfig = {
       // URL pública en español; la ruta interna sigue siendo package-details
       { source: '/package-details', destination: '/paquete-detalles', permanent: true },
       { source: '/package-details/:path*', destination: '/paquete-detalles/:path*', permanent: true },
+      // La sección Internacional se quitó: sus URLs (ya indexadas por Google) mandan a paquetes
+      { source: '/internacional', destination: '/paquetes', permanent: true },
+      { source: '/internacional/:path*', destination: '/paquetes', permanent: true },
+      { source: '/internacional-detalles/:path*', destination: '/paquetes', permanent: true },
+      { source: '/international', destination: '/paquetes', permanent: true },
+      { source: '/en/international', destination: '/en/packages', permanent: true },
+      { source: '/en/international/:path*', destination: '/en/packages', permanent: true },
     ]
   },
   async rewrites() {

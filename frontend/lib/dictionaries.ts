@@ -295,7 +295,7 @@ const es = {
   },
   aboutPage: {
     metaTitle: 'Nosotros - Senderos de Chiapas',
-    metaDescription: 'Conoce al equipo de Senderos de Chiapas. Experiencias de viaje únicas, atención personalizada y años de experiencia en turismo en Chiapas y destinos internacionales.',
+    metaDescription: 'Conoce al equipo de Senderos de Chiapas. Experiencias de viaje únicas, atención personalizada y años de experiencia en turismo en Chiapas.',
     featuresSub: 'Únete a nuestra comunidad',
     featuresTitle: 'Explora con nosotros y disfruta de las mejores experiencias',
     featuresDescription: 'Descubre viajes únicos dentro y fuera de Chiapas con nosotros. Experiencias diseñadas a tu medida, atención personalizada y destinos inolvidables que se adaptan a tus intereses y presupuesto.',
@@ -625,7 +625,7 @@ const en: Dict = {
   },
   aboutPage: {
     metaTitle: 'About us - Senderos de Chiapas',
-    metaDescription: 'Meet the Senderos de Chiapas team. Unique travel experiences, personalized attention and years of tourism experience in Chiapas and international destinations.',
+    metaDescription: 'Meet the Senderos de Chiapas team. Unique travel experiences, personalized attention and years of tourism experience in Chiapas.',
     featuresSub: 'Join our community',
     featuresTitle: 'Explore with us and enjoy the best experiences',
     featuresDescription: 'Discover unique trips in and beyond Chiapas with us. Tailor-made experiences, personalized attention and unforgettable destinations that fit your interests and budget.',
