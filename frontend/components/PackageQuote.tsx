@@ -19,8 +19,8 @@ interface PackageQuoteProps {
   /** Nombre del paquete, para el mensaje de WhatsApp. */
   title: string
   /**
-   * Tipo de paquete. Aventura y clásico (emblemático) cotizan con el modal (personas, fecha, motivo); temporada va directo a WhatsApp.
-   * Clásico sin tabla por grupo: precio en la caja y el contador del modal va de 1 persona en adelante.
+   * Tipo de paquete: aventura, clásico (emblemático) o temporada. Cambia el texto de arriba del modal y el emoji del mensaje.
+   * Sin tabla por grupo, el contador del modal va de 1 persona en adelante.
    */
   kind?: PackageKind
 }
@@ -28,7 +28,13 @@ interface PackageQuoteProps {
 export type PackageKind = 'adventure' | 'classic' | 'season'
 
 /** Emoji del mensaje de WhatsApp según el tipo de paquete (el texto de arriba del modal viene del diccionario). */
-const MODAL_EMOJI: Record<'adventure' | 'classic', string> = { adventure: '🧗‍♂️', classic: '🧳' }
+const MODAL_EMOJI: Record<PackageKind, string> = { adventure: '🧗‍♂️', classic: '🧳', season: '🗓️' }
+
+const MODAL_EYEBROW: Record<PackageKind, (t: QuoteText) => string> = {
+  adventure: (t) => t.eyebrowAdventure,
+  classic: (t) => t.eyebrowClassic,
+  season: (t) => t.eyebrowClassic,
+}
 
 type QuoteText = Dict['quote']
 
@@ -63,35 +69,17 @@ function peopleRange(tiers: Tier[] | null, fallbackMax: number): { min: number; 
   return { min: tiers[0].min, max: Math.max(...tiers.map((t) => (Number.isFinite(t.max) ? t.max : Math.max(t.min, OPEN_ENDED_MAX_PEOPLE)))) }
 }
 
-/** Precio del grupo que contiene a ese número; si cae entre grupos, el del grupo menor más cercano. */
-function tierFor(tiers: Tier[], people: number): Tier {
-  return tiers.find((t) => people >= t.min && people <= t.max) ?? [...tiers].reverse().find((t) => people >= t.min) ?? tiers[0]
-}
-
 /**
- * Precio en la caja "Detalles del paquete". Si hay tabla de precio por grupo, la persona elige cuántas van
- * con un contador (−/+) y ve el precio por persona de ese grupo; el mensaje de WhatsApp lleva esa elección.
- * Aventura y clásicos cotizan con un modal (personas, fecha, motivo); en aventura, y en clásicos con tabla, la caja solo muestra el botón.
+ * Precio y botón en la caja "Detalles del paquete". Los tres tipos cotizan con un modal (personas, fecha, motivo)
+ * que abre WhatsApp con todo en el mensaje. Con tabla de precio por grupo (y siempre en aventura) la caja solo
+ * muestra el botón; sin tabla, muestra también el precio general.
  */
 export default function PackageQuote({ price, priceInternational, pricePerPerson, title, kind = 'season' }: PackageQuoteProps) {
   const tiers = useMemo(() => buildTiers(pricePerPerson), [pricePerPerson])
-  const { min: minPeople, max: maxPeople } = peopleRange(tiers, 1)
-  const [people, setPeople] = useState(minPeople)
-  const labelId = useId()
-  const tier = tiers ? tierFor(tiers, people) : null
   const t = useDict().quote
-
-  // Mensaje corto: nombre del paquete y, si eligió en el contador, cuántas personas
-  const message = [
-    t.msgIntro,
-    '',
-    `🧳 *${title.trim()}*`,
-    ...(tier ? [`- ${t.msgPeople(people)}`] : []),
-  ].join('\n')
-
   const dialogRef = useRef<HTMLDialogElement>(null)
 
-  const openModalButton = kind !== 'season' && (
+  const openModalButton = (
     <li>
       <div className="submit-button">
         {/* Abre el modal (personas, fecha, motivo): es un paso previo, por eso flecha y no el ícono de WhatsApp */}
@@ -106,48 +94,18 @@ export default function PackageQuote({ price, priceInternational, pricePerPerson
         dialogRef={dialogRef}
         title={title}
         tiers={tiers}
-        copy={{ eyebrow: kind === 'adventure' ? t.eyebrowAdventure : t.eyebrowClassic, emoji: MODAL_EMOJI[kind] }}
+        copy={{ eyebrow: MODAL_EYEBROW[kind](t), emoji: MODAL_EMOJI[kind] }}
       />
     </li>
   )
 
-  // Aventura (y clásico con tabla por grupo): la caja solo muestra el botón; contador, fecha y motivo van en el modal
-  if (kind === 'adventure' || (kind === 'classic' && tiers)) return openModalButton
+  if (kind === 'adventure' || tiers) return openModalButton
 
   return (
     <>
-      {tier && kind === 'season' ? (
-        <>
-        <li className="package-quote">
-          <span className="package-quote__label" id={labelId}>
-            <i className="fal fa-users" aria-hidden></i>{t.howMany}
-          </span>
-          <PeopleStepper labelId={labelId} people={people} min={minPeople} max={maxPeople} onChange={setPeople} t={t} />
-        </li>
-        <li className="package-quote">
-          <div className="package-quote__price">
-            <span className="package-quote__price-label">{t.priceFrom}</span>
-            <span className="package-quote__price-amount">{tier.price}</span>
-            <span className="package-quote__price-note">{t.perPerson}</span>
-          </div>
-        </li>
-        </>
-      ) : (
-        <>
-          <li><span><i className="fal fa-box-usd"></i>{priceInternational ? t.priceNational : t.priceFrom}<span>{price}</span></span></li>
-          {priceInternational && <li><span><i className="fal fa-box-usd"></i>{t.priceInternational}<span>{priceInternational}</span></span></li>}
-        </>
-      )}
-      {/* Clásico: precio en la caja y botón al modal · Temporada: directo a WhatsApp */}
-      {openModalButton || (
-        <li>
-          <div className="submit-button">
-            <a href={whatsappHref(message)} target="_blank" rel="noopener noreferrer" className="main-btn primary-btn">
-              {t.quoteWhatsapp}<WhatsAppIcon className="whatsapp-icon" />
-            </a>
-          </div>
-        </li>
-      )}
+      <li><span><i className="fal fa-box-usd"></i>{priceInternational ? t.priceNational : t.priceFrom}<span>{price}</span></span></li>
+      {priceInternational && <li><span><i className="fal fa-box-usd"></i>{t.priceInternational}<span>{priceInternational}</span></span></li>}
+      {openModalButton}
     </>
   )
 }
@@ -209,7 +167,7 @@ function startOfToday(): Date {
 }
 
 /**
- * Modal de cotización de paquetes de aventura y clásicos: contador de personas, fecha de salida y motivo opcional;
+ * Modal de cotización de paquetes (aventura, emblemáticos y temporada): contador de personas, fecha de salida y motivo opcional;
  * abre WhatsApp con todo en el mensaje.
  */
 function QuoteModal({ dialogRef, title, tiers, copy }: {
