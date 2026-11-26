@@ -54,10 +54,13 @@ function buildTiers(rows: PackageQuoteProps['pricePerPerson']): Tier[] | null {
   return tiers.sort((a, b) => a.min - b.min)
 }
 
-/** Rango del contador: de la tabla (un rango abierto como "8+" permite hasta 8 + 7) o 1–fallbackMax sin tabla. */
+/** Tope del contador cuando la tabla termina en un rango abierto ("8+", "8 o más personas"). */
+const OPEN_ENDED_MAX_PEOPLE = 30
+
+/** Rango del contador: de la tabla (un rango abierto como "8+" permite hasta 30) o 1–fallbackMax sin tabla. */
 function peopleRange(tiers: Tier[] | null, fallbackMax: number): { min: number; max: number } {
   if (!tiers) return { min: 1, max: fallbackMax }
-  return { min: tiers[0].min, max: Math.max(...tiers.map((t) => (Number.isFinite(t.max) ? t.max : t.min + 7))) }
+  return { min: tiers[0].min, max: Math.max(...tiers.map((t) => (Number.isFinite(t.max) ? t.max : Math.max(t.min, OPEN_ENDED_MAX_PEOPLE)))) }
 }
 
 /** Precio del grupo que contiene a ese número; si cae entre grupos, el del grupo menor más cercano. */
