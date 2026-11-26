@@ -1012,6 +1012,8 @@ export interface StrapiSeasonItem {
   departureDate?: string;
   duration?: string;
   accommodation?: string;
+  /** Mínimo de participantes (texto libre, ej. "2 personas") */
+  minimum?: string;
   price?: string;
   link?: string;
   home?: boolean;
@@ -1036,6 +1038,8 @@ export interface AdaptedSeason {
   description?: string;
   duration?: string;
   accommodation?: string;
+  /** Mínimo de participantes (Strapi minimum) */
+  minimum?: string;
   price?: string;
   badge?: "nuevo" | "pocos_lugares" | "agotado" | "oculto";
 }
@@ -1109,6 +1113,7 @@ function adaptStrapiSeasonItem(
     description: description || undefined,
     duration: s.duration?.trim() || undefined,
     accommodation: s.accommodation?.trim() || undefined,
+    minimum: s.minimum?.trim() || undefined,
     price: stripZeroCents(s.price?.trim()) || undefined,
     badge: normalizeBadge(s.badge),
   };

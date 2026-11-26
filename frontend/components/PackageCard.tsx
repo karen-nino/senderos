@@ -14,6 +14,8 @@ interface PackageCardProps {
   departureDate?: string
   duration?: string
   accommodation?: string
+  /** Mínimo de participantes (texto libre de Strapi, ej. "2 personas"). */
+  minimum?: string
   route?: string
   price?: string
   priceLabel?: string
@@ -42,6 +44,7 @@ export default function PackageCard({
   departureDate,
   duration,
   accommodation,
+  minimum,
   route,
   price,
   priceLabel,
@@ -76,6 +79,9 @@ export default function PackageCard({
         )}
         {accommodation && (
           <p className="package-card__meta"><i className="far fa-bed" aria-hidden></i>{accommodation}</p>
+        )}
+        {minimum && (
+          <p className="package-card__meta"><i className="far fa-users" aria-hidden></i>{minimum}</p>
         )}
         {route && (
           <p className="package-card__meta package-card__meta--route"><i className="far fa-map-marked-alt" aria-hidden></i><span className="package-card__route">{route}</span></p>

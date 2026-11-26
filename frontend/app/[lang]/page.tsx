@@ -172,6 +172,7 @@ export default async function Home({ params }: { params: { lang: Lang } }) {
                       departureDate={adventure.dateFormatted}
                       duration={adventure.duration}
                       accommodation={adventure.accommodation}
+                      minimum={adventure.minimum}
                       price={adventure.price}
                     />
                   </div>
