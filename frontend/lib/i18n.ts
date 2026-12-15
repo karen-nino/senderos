@@ -10,7 +10,8 @@ export const DEFAULT_LANG: Lang = 'es'
 
 /**
  * El sitio en inglés ya funciona en /en, pero se mantiene oculto hasta completar las traducciones en Strapi.
- * En false: no se muestra el botón de idioma, /en no se anuncia en el sitemap ni en hreflang y lleva noindex.
+ * En false: no se muestra el botón de idioma, /en no se anuncia en el sitemap ni en hreflang, lleva noindex
+ * y en producción middleware.ts redirige /en/... a la misma página en español (en desarrollo sigue abierto).
  * Para publicarlo, cambiar a true.
  */
 export const ENGLISH_PUBLIC = false
