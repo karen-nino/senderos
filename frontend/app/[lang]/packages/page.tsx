@@ -7,9 +7,10 @@ import Footer from '@/components/Footer'
 import CardsExplorer from '@/components/CardsExplorer'
 import PageIntro from '@/components/PageIntro'
 import Link from 'next/link'
-import { fetchPackagesPageData, fetchSeasonsForPackagesPage, fetchAdventuresForPackagesPage, STRAPI_REVALIDATE_SECONDS, getPackageDetailHref, type AdaptedDestination, type AdaptedSeason } from '@/lib/strapi'
+import { fetchPackagesPageData, fetchSeasonsForPackagesPage, fetchAdventuresForPackagesPage, getPackageDetailHref, type AdaptedDestination, type AdaptedSeason } from '@/lib/strapi'
 
-export const revalidate = STRAPI_REVALIDATE_SECONDS
+// 24 h, igual que STRAPI_REVALIDATE_SECONDS (Next pide un literal aquí)
+export const revalidate = 86400
 
 export function generateMetadata({ params }: { params: { lang: Lang } }): Metadata {
   const t = getDictionary(params.lang).packagesPage
@@ -40,6 +41,8 @@ export default async function PackagesPage({ params }: { params: { lang: Lang } 
     adventures = adventuresData
   } catch (error) {
     console.error('Error fetching packages from Strapi:', error)
+    // Se relanza para que Next conserve la última versión buena en vez de guardar la página vacía
+    throw error
   }
 
   const displayPackages = packagesList.filter(

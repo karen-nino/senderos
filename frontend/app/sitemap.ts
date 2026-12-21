@@ -9,6 +9,9 @@ import { ENGLISH_PUBLIC, LANGS, localizePath, type Lang } from "@/lib/i18n";
 /** Idiomas que se anuncian a Google: el inglés solo cuando ENGLISH_PUBLIC está activo. */
 const PUBLIC_LANGS: readonly Lang[] = ENGLISH_PUBLIC ? LANGS : ["es"];
 
+// 24 h, igual que STRAPI_REVALIDATE_SECONDS (Next pide un literal aquí)
+export const revalidate = 86400;
+
 const SITE_URL = "https://senderosdechiapas.com.mx";
 
 /** Rutas estáticas con su URL pública en español; la versión en inglés sale de localizePath */
@@ -110,6 +113,8 @@ async function detailUrls(lang: Lang): Promise<MetadataRoute.Sitemap> {
       }));
   } catch (error) {
     console.error("Error building sitemap (tours/packages):", error);
+    // Se relanza para que Next conserve el último sitemap completo
+    throw error;
   }
 
   return [...tourUrls, ...packageUrls];

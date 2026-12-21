@@ -4,9 +4,10 @@ import { localizePath, pageAlternates, type Lang } from '@/lib/i18n'
 import { getDictionary } from '@/lib/dictionaries'
 import Footer from '@/components/Footer'
 import Link from 'next/link'
-import { fetchFaqPageData, STRAPI_REVALIDATE_SECONDS, type FaqItem } from '@/lib/strapi'
+import { fetchFaqPageData, type FaqItem } from '@/lib/strapi'
 
-export const revalidate = STRAPI_REVALIDATE_SECONDS
+// 24 h, igual que STRAPI_REVALIDATE_SECONDS (Next pide un literal aquí)
+export const revalidate = 86400
 
 export function generateMetadata({ params }: { params: { lang: Lang } }): Metadata {
   const t = getDictionary(params.lang).faqPage

@@ -5,11 +5,12 @@ import React from 'react'
 import Header from '@/components/Header'
 import Footer from '@/components/Footer'
 import Link from 'next/link'
+import { notFound } from 'next/navigation'
 import TourDepartures from '@/components/TourDepartures'
 // import PlaceSlider from '@/components/PlaceSlider'
 import GallerySlider from '@/components/GallerySlider'
 import { JsonLd, buildProductJsonLd } from '@/components/JsonLd'
-import { fetchTourBySlug, fetchTourPageData, STRAPI_REVALIDATE_SECONDS } from '@/lib/strapi'
+import { detailSlugs, fetchDestinations, fetchTourBySlug, fetchTourPageData, getTourDetailHref } from '@/lib/strapi'
 import { cloudinaryWidth } from '@/lib/cloudinary'
 
 const SITE_URL = 'https://senderosdechiapas.com.mx'
@@ -34,36 +35,24 @@ function getMapUrl(
   return `https://maps.google.com/maps?q=${encodeURIComponent(mapStr)}&t=&z=13&ie=UTF8&iwloc=&output=embed`;
 }
 
-const FALLBACK_DESTINATION = {
-  title: 'Tour en Chiapas',
-  description: '',
-  duration: undefined as string | undefined,
-  subtitle: undefined as string | undefined,
-  image: '/assets/images/place/single-place-1.jpg',
-  imagesDetails: [] as string[],
-  location: 'Chiapas, México',
-  departure: undefined as string | undefined,
-  arrival: undefined as Array<{ value: string; arrivalNationalPrice?: string; arrivalInternationalPrice?: string; arrivalHour?: string; arrivalAccommodation?: string }> | undefined,
-  minimumParticipants: undefined as string | undefined,
-  transport: undefined as string | undefined,
-  departures: undefined as Array<{ departure?: string; transport?: string; minimumParticipants?: string; arrival?: Array<{ value: string; arrivalNationalPrice?: string; arrivalInternationalPrice?: string; arrivalHour?: string; arrivalAccommodation?: string }> }> | undefined,
-  map: undefined as string | undefined,
-  mapItem: undefined as Array<{ map?: string; title?: string }> | undefined,
-  includes: undefined as string[] | undefined,
-  route: undefined as string | undefined,
-  routeList: undefined as string[] | undefined,
-  itinerary: undefined as Array<{ dayTitle: string; time?: string; activity: string; routeItinerary?: string; accommodation?: string; note?: string }> | undefined,
-}
-
 interface PageProps {
   params: Promise<{ slug: string; lang: Lang }>;
 }
 
-export const revalidate = STRAPI_REVALIDATE_SECONDS
+// 24 h, igual que STRAPI_REVALIDATE_SECONDS (Next pide un literal aquí)
+export const revalidate = 86400
+
+/** Genera de antemano los detalles en español; los demás (inglés, ocultos o nuevos) se guardan en su primera visita. */
+export async function generateStaticParams({ params }: { params: { lang: Lang } }) {
+  if (params.lang !== 'es') return []
+  const tours = (await fetchDestinations('es')).filter((d) => (d.badge || '') !== 'oculto')
+  return detailSlugs(tours.map(getTourDetailHref))
+}
 
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
   const { slug, lang } = await params
   const destination = await fetchTourBySlug(slug, lang)
+  if (!destination) notFound()
   const dt = getDictionary(lang).detail
   const title = destination?.title ?? dt.tourFallback
   const description =
@@ -99,7 +88,9 @@ export default async function TourDetailPage({ params }: PageProps) {
     fetchTourBySlug(slug, lang),
     fetchTourPageData(lang),
   ])
-  const destination = strapiDestination ?? FALLBACK_DESTINATION
+  // Strapi respondió y el tour no existe: 404 (si Strapi falla, la consulta lanza el error)
+  if (!strapiDestination) notFound()
+  const destination = strapiDestination
 
   // Hasta 4 tours aleatorios (distintos al actual) para "Otros lugares para visitar"
   const otherTours = tourPageData.destinations.filter((d) => {

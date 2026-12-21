@@ -4,6 +4,10 @@ on:
   push:
     branches:
       - main
+    # Los cambios que son solo del frontend no reinician Strapi (cada arranque despierta la base de Neon)
+    paths:
+      - "backend/**"
+      - ".github/workflows/deploy.yml"
 
 jobs:
   deploy:

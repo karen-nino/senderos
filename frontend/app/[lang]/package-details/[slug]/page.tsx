@@ -5,12 +5,13 @@ import React from 'react'
 import Header from '@/components/Header'
 import Footer from '@/components/Footer'
 import Link from 'next/link'
+import { notFound } from 'next/navigation'
 // import PlaceSlider from '@/components/PlaceSlider'
 import GallerySlider from '@/components/GallerySlider'
 import RichNote from '@/components/RichNote'
 import PackageQuote, { type PackageKind } from '@/components/PackageQuote'
 import { JsonLd, buildProductJsonLd } from '@/components/JsonLd'
-import { fetchPackageBySlug, fetchHolidayBySlug, fetchAdventureBySlug, fetchPackages, STRAPI_REVALIDATE_SECONDS } from '@/lib/strapi'
+import { detailSlugs, fetchPackageBySlug, fetchHolidayBySlug, fetchAdventureBySlug, fetchPackages, fetchSeasonsForPackagesPage, fetchAdventuresForPackagesPage, getPackageDetailHref } from '@/lib/strapi'
 import { cloudinaryWidth } from '@/lib/cloudinary'
 
 const SITE_URL = 'https://senderosdechiapas.com.mx'
@@ -65,7 +66,20 @@ interface PageProps {
   params: Promise<{ slug: string; lang: Lang }>;
 }
 
-export const revalidate = STRAPI_REVALIDATE_SECONDS
+// 24 h, igual que STRAPI_REVALIDATE_SECONDS (Next pide un literal aquí)
+export const revalidate = 86400
+
+/** Genera de antemano los detalles en español; los demás (inglés, ocultos o nuevos) se guardan en su primera visita. */
+export async function generateStaticParams({ params }: { params: { lang: Lang } }) {
+  if (params.lang !== 'es') return []
+  const [packages, seasons, adventures] = await Promise.all([
+    fetchPackages('es'),
+    fetchSeasonsForPackagesPage('es'),
+    fetchAdventuresForPackagesPage('es'),
+  ])
+  const visible = packages.filter((p) => (p.badge || '') !== 'oculto')
+  return detailSlugs([...visible, ...seasons, ...adventures].map((p) => getPackageDetailHref(p.link)))
+}
 
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
   const { slug, lang } = await params
@@ -75,6 +89,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
     fetchAdventureBySlug(slug, lang),
   ])
   const pkg = packageData ?? holidayData ?? adventureData
+  if (!pkg) notFound()
   const dt = getDictionary(lang).detail
   const title = pkg?.title ?? dt.packageFallback
   const description =
@@ -115,7 +130,9 @@ export default async function PaqueteDetailPage({ params }: PageProps) {
     fetchPackages(lang),
   ])
   // Mostrar paquete normal, de temporada (Holiday) o de aventura (Adventure) según el slug
-  const pkg = packageData ?? holidayData ?? adventureData ?? FALLBACK
+  const pkg = packageData ?? holidayData ?? adventureData
+  // Strapi respondió y el paquete no existe: 404 (si Strapi falla, la consulta lanza el error)
+  if (!pkg) notFound()
   // Tipo según de dónde salió el paquete (mismo orden que arriba): clásico, temporada o aventura
   const kind: PackageKind = packageData ? 'classic' : holidayData ? 'season' : adventureData ? 'adventure' : 'classic'
   const locationLabel = pkg.route ?? pkg.title ?? 'Chiapas, México'

@@ -4,10 +4,11 @@ import { getDictionary } from '@/lib/dictionaries'
 import Header from '@/components/Header'
 import Footer from '@/components/Footer'
 import Link from 'next/link'
-import { fetchAboutPageData, STRAPI_REVALIDATE_SECONDS } from '@/lib/strapi'
+import { fetchAboutPageData } from '@/lib/strapi'
 import { cloudinaryWidth } from '@/lib/cloudinary'
 
-export const revalidate = STRAPI_REVALIDATE_SECONDS
+// 24 h, igual que STRAPI_REVALIDATE_SECONDS (Next pide un literal aquí)
+export const revalidate = 86400
 
 export function generateMetadata({ params }: { params: { lang: Lang } }): Metadata {
   const t = getDictionary(params.lang).aboutPage
@@ -45,6 +46,8 @@ export default async function About({ params }: { params: { lang: Lang } }) {
     aboutData = await fetchAboutPageData(lang)
   } catch (error) {
     console.error('Error fetching about from Strapi:', error)
+    // Se relanza para que Next conserve la última versión buena en vez de guardar la página vacía
+    throw error
   }
 
   if (aboutData == null) {

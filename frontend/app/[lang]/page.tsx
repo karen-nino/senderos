@@ -8,10 +8,11 @@ import HeroSlider from '@/components/HeroSlider'
 import GallerySlider from '@/components/GallerySlider'
 import ToursHomeSlider from '@/components/ToursHomeSlider'
 import Link from 'next/link'
-import { fetchHome, fetchHomeHeroSlides, fetchDestinationsForHome, fetchPackages, fetchSeasonsForHome, fetchAdventuresForHome, parseHomeServices, parseHomeTestimonial, parseHomeGallery, GALLERY_FALLBACK_IMAGES, STRAPI_REVALIDATE_SECONDS, getTourDetailHref, getPackageDetailHref, tourCardSubtitle, type AdaptedDestination, type AdaptedHomeService, type AdaptedSeason } from '@/lib/strapi'
+import { fetchHome, fetchHomeHeroSlides, fetchDestinationsForHome, fetchPackages, fetchSeasonsForHome, fetchAdventuresForHome, parseHomeServices, parseHomeTestimonial, parseHomeGallery, GALLERY_FALLBACK_IMAGES, getTourDetailHref, getPackageDetailHref, tourCardSubtitle, type AdaptedDestination, type AdaptedHomeService, type AdaptedSeason } from '@/lib/strapi'
 import { cloudinaryWidth } from '@/lib/cloudinary'
 
-export const revalidate = STRAPI_REVALIDATE_SECONDS
+// 24 h, igual que STRAPI_REVALIDATE_SECONDS (Next pide un literal aquí)
+export const revalidate = 86400
 
 /** Título y descripción vienen del layout; aquí solo la canónica y su versión en el otro idioma. */
 export function generateMetadata({ params }: { params: { lang: Lang } }): Metadata {
@@ -57,6 +58,8 @@ export default async function Home({ params }: { params: { lang: Lang } }) {
     adventures = await fetchAdventuresForHome(lang)
   } catch (error) {
     console.error('Error fetching data from Strapi:', error)
+    // Se relanza para que Next conserve la última versión buena en vez de guardar la página vacía
+    throw error
   }
 
   // Si no hay datos de Strapi para las secciones principales, mostrar la página de mantenimiento.

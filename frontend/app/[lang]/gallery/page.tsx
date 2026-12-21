@@ -6,9 +6,10 @@ import Footer from '@/components/Footer'
 import Link from 'next/link'
 import GalleryGrid from '@/components/GalleryGrid'
 import GalleryIntro, { galleryGroupId } from '@/components/GalleryIntro'
-import { fetchGalleryPageData, STRAPI_REVALIDATE_SECONDS } from '@/lib/strapi'
+import { fetchGalleryPageData } from '@/lib/strapi'
 
-export const revalidate = STRAPI_REVALIDATE_SECONDS
+// 24 h, igual que STRAPI_REVALIDATE_SECONDS (Next pide un literal aquí)
+export const revalidate = 86400
 
 export function generateMetadata({ params }: { params: { lang: Lang } }): Metadata {
   const t = getDictionary(params.lang).galleryPage
@@ -26,6 +27,8 @@ export default async function Gallery({ params }: { params: { lang: Lang } }) {
     galleryGroups = data.galleryGroups
   } catch (error) {
     console.error('Error fetching gallery from Strapi:', error)
+    // Se relanza para que Next conserve la última versión buena en vez de guardar la página vacía
+    throw error
   }
 
   const hasGalleryGroups = galleryGroups.length > 0

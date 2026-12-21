@@ -2,8 +2,16 @@ import { STRAPI_LOCALE, type Lang } from "@/lib/i18n";
 
 const { STRAPI_URL, STRAPI_TOKEN } = process.env;
 
-/** Revalidación ISR: regenerar datos de Strapi como máximo cada 60 segundos */
-export const STRAPI_REVALIDATE_SECONDS = 60;
+/**
+ * Revalidación de respaldo: 24 horas. Lo normal es que el webhook de Strapi (app/api/revalidate) actualice el
+ * sitio al publicar; un valor bajo aquí hace que las visitas y los bots mantengan despierta la base de Neon.
+ * Las páginas repiten el número (86400) porque Next pide un literal en `export const revalidate`;
+ * manda el valor más bajo entre la página y sus consultas, así que hay que cambiarlos juntos.
+ */
+export const STRAPI_REVALIDATE_SECONDS = 86400;
+
+/** Etiqueta de caché de todo lo que viene de Strapi; app/api/revalidate la invalida al publicar. */
+export const STRAPI_CACHE_TAG = "strapi";
 
 /** Collection Type Tour (Strapi v5: GET /api/tours). Evitar populate[image]=* porque Strapi devuelve ValidationError "Invalid key related at image.related". */
 const STRAPI_TOURS_POPULATE = "populate=*";
@@ -124,7 +132,8 @@ async function fetchTourWithItineraryPopulated(
             ? one.arrival
             : item.arrival,
       };
-    } catch {
+    } catch (error) {
+      if (error instanceof StrapiError) throw error;
       /* probar siguiente URL */
     }
   }
@@ -150,11 +159,14 @@ export const STRAPI_HOME_URL = HOME_URLS[0];
 
 /** Obtiene Página Principal sin token para usar rol Public (find). Evita 401 si el API Token no tiene permiso en Home. */
 export async function fetchHome(lang: Lang = "es"): Promise<{ data: Record<string, unknown> | null; error?: unknown }> {
+  let failed: { error?: unknown; status?: number } | null = null;
   for (const url of HOME_URLS) {
     const res = await fetchStrapi(url, { useToken: false, lang });
     if (res?.data != null && typeof res.data === "object") return { data: res.data as Record<string, unknown> };
     if (res?.error) console.warn("[Strapi] home:", url, res.error);
+    if (res?.error && res.status !== 404) failed = res;
   }
+  assertNoStrapiError(failed, "home");
   return { data: null };
 }
 
@@ -179,7 +191,7 @@ export function query(url: string) {
   }
   return fetch(fullUrl, {
     headers,
-    next: { revalidate: STRAPI_REVALIDATE_SECONDS },
+    next: { revalidate: STRAPI_REVALIDATE_SECONDS, tags: [STRAPI_CACHE_TAG] },
   }).then((res) => res.json());
 }
 
@@ -277,6 +289,51 @@ export function entryTitles(item: { title?: unknown; _titles?: unknown }): strin
   return titles.length ? titles : typeof item.title === "string" ? [item.title] : [];
 }
 
+/**
+ * Strapi o la base no respondieron bien. No se debe convertir en datos vacíos: si la excepción llega a la página,
+ * Next conserva la última versión buena; si se atrapa, guarda la página vacía hasta la siguiente revalidación.
+ */
+export class StrapiError extends Error {
+  constructor(message: string) {
+    super(message);
+    this.name = "StrapiError";
+  }
+}
+
+/** Error de Strapi que no sea "no existe" (404): se lanza en vez de tratarlo como lista vacía. */
+function assertNoStrapiError(response: { error?: unknown; status?: number } | null | undefined, what: string) {
+  if (response?.error && response.status !== 404) {
+    throw new StrapiError(`Strapi rechazó la consulta de ${what} (${response.status ?? "sin estado"})`);
+  }
+}
+
+/**
+ * Esperas entre reintentos (ms). En el build son más largas porque un push a main también puede reiniciar
+ * Strapi en Fly (~20 s sin responder); en una visita solo cubren un corte breve o que Neon esté despertando.
+ */
+const RETRY_DELAYS_MS =
+  process.env.NEXT_PHASE === "phase-production-build" ? [2000, 5000, 10000, 15000] : [1000, 2000];
+
+/** Reintenta si no hay conexión o Strapi responde 429/5xx. Next solo guarda en caché las respuestas 200. */
+async function fetchWithRetry(url: string, headers: Record<string, string>): Promise<Response> {
+  for (let attempt = 0; ; attempt++) {
+    const isLast = attempt >= RETRY_DELAYS_MS.length;
+    try {
+      const response = await fetch(url, {
+        headers,
+        next: { revalidate: STRAPI_REVALIDATE_SECONDS, tags: [STRAPI_CACHE_TAG] },
+        // React reutiliza las consultas iguales dentro de una misma página, también las fallidas;
+        // con una señal propia el reintento sí vuelve a salir a la red
+        ...(attempt > 0 ? { signal: new AbortController().signal } : {}),
+      });
+      if (isLast || (response.status !== 429 && response.status < 500)) return response;
+    } catch (error) {
+      if (isLast) throw new StrapiError(`Sin conexión con Strapi: ${url} (${String(error)})`);
+    }
+    await new Promise((resolve) => setTimeout(resolve, RETRY_DELAYS_MS[attempt]));
+  }
+}
+
 async function fetchStrapiRaw(url: string, options?: FetchStrapiOptions) {
   const baseUrl = getStrapiBaseUrl();
   const path = url.startsWith("/") ? url : `/${url}`;
@@ -296,20 +353,21 @@ async function fetchStrapiRaw(url: string, options?: FetchStrapiOptions) {
     headers.Authorization = `Bearer ${token}`;
   }
 
-  const response = await fetch(fullUrl, {
-    headers,
-    next: { revalidate: STRAPI_REVALIDATE_SECONDS },
-  });
+  const response = await fetchWithRetry(fullUrl, headers);
+  const json = await response.json().catch(() => null);
 
-  const json = await response.json();
-
-  if (!response.ok) {
+  if (!response.ok || json === null) {
     console.error(
       `[Strapi] Error ${response.status} ${response.statusText}:`,
       fullUrl,
       json?.error?.message || json,
     );
-    return { data: null, error: json };
+    // 404 (no existe o no está publicado) y 400 (variante de populate no válida) los resuelve quien llama.
+    // Cualquier otro error no dice nada del contenido: se lanza para no guardar una página vacía.
+    if (response.status !== 404 && response.status !== 400) {
+      throw new StrapiError(`Strapi respondió ${response.status}: ${path}`);
+    }
+    return { data: null, error: json ?? { status: response.status }, status: response.status };
   }
 
   return json;
@@ -713,7 +771,8 @@ export async function fetchHomeHeroSlides(homeData: Record<string, unknown> | nu
       const data = res?.data as { url?: string } | undefined;
       const url = data?.url;
       return url ? buildFullImageUrl(url) : undefined;
-    } catch {
+    } catch (error) {
+      if (error instanceof StrapiError) throw error;
       return undefined;
     }
   };
@@ -891,6 +950,7 @@ export async function fetchTourPageData(lang: Lang = "es"): Promise<{
 }> {
   try {
     const response = await fetchStrapi(STRAPI_TOURS_URL, { ...STRAPI_TOURS_FETCH_OPTIONS, lang });
+    assertNoStrapiError(response, "tours");
     const items = getToursArrayFromResponse(response as Record<string, unknown>);
     const destinations = items.map(adaptStrapiDestination);
 
@@ -898,7 +958,7 @@ export async function fetchTourPageData(lang: Lang = "es"): Promise<{
     return { destinations, imageBannerUrl: null };
   } catch (error) {
     console.error("Error fetching tours from Strapi:", error);
-    return { destinations: [], imageBannerUrl: null };
+    throw error;
   }
 }
 
@@ -1127,7 +1187,7 @@ const STRAPI_HOLIDAYS_URL = `/api/holidays?${STRAPI_HOLIDAYS_POPULATE}`;
 /** Obtiene las temporadas desde Strapi Collection Type /api/holidays (Holiday). */
 async function fetchRawSeasonsFromStrapi(lang: Lang = "es"): Promise<StrapiSeasonItem[]> {
   const response = await fetchStrapi(STRAPI_HOLIDAYS_URL, { ...STRAPI_TOURS_FETCH_OPTIONS, lang });
-  if (response?.error) return [];
+  assertNoStrapiError(response, "temporadas");
   const items = getToursArrayFromResponse(response as Record<string, unknown>);
   return items as StrapiSeasonItem[];
 }
@@ -1144,7 +1204,7 @@ export async function fetchSeasonsForHome(lang: Lang = "es"): Promise<AdaptedSea
     );
   } catch (error) {
     console.error("Error fetching seasons (holidays) from Strapi:", error);
-    return [];
+    throw error;
   }
 }
 
@@ -1158,7 +1218,7 @@ export async function fetchSeasonsForPackagesPage(lang: Lang = "es"): Promise<Ad
     );
   } catch (error) {
     console.error("Error fetching seasons (holidays) from Strapi:", error);
-    return [];
+    throw error;
   }
 }
 
@@ -1170,7 +1230,7 @@ const STRAPI_ADVENTURES_URL = `/api/adventures?${STRAPI_ADVENTURES_POPULATE}`;
 /** Obtiene los paquetes de aventura desde Strapi Collection Type /api/adventures (Adventure). Mismo shape que Holiday. */
 async function fetchRawAdventuresFromStrapi(lang: Lang = "es"): Promise<StrapiSeasonItem[]> {
   const response = await fetchStrapi(STRAPI_ADVENTURES_URL, { ...STRAPI_TOURS_FETCH_OPTIONS, lang });
-  if (response?.error) return [];
+  assertNoStrapiError(response, "aventuras");
   const items = getToursArrayFromResponse(response as Record<string, unknown>);
   return items as StrapiSeasonItem[];
 }
@@ -1185,7 +1245,7 @@ export async function fetchAdventuresForPackagesPage(lang: Lang = "es"): Promise
     );
   } catch (error) {
     console.error("Error fetching adventures from Strapi:", error);
-    return [];
+    throw error;
   }
 }
 
@@ -1201,7 +1261,7 @@ export async function fetchAdventuresForHome(lang: Lang = "es"): Promise<Adapted
     );
   } catch (error) {
     console.error("Error fetching adventures (home) from Strapi:", error);
-    return [];
+    throw error;
   }
 }
 
@@ -1218,6 +1278,7 @@ export async function fetchPackagesPageData(lang: Lang = "es"): Promise<{
 }> {
   try {
     const response = await fetchStrapi(STRAPI_PACKAGES_URL, { ...STRAPI_TOURS_FETCH_OPTIONS, lang });
+    assertNoStrapiError(response, "paquetes");
     const items = getToursArrayFromResponse(response as Record<string, unknown>) as StrapiPackageItem[];
     const packages = items.map((p: StrapiPackageItem) =>
       adaptStrapiPackageItem(p),
@@ -1227,7 +1288,7 @@ export async function fetchPackagesPageData(lang: Lang = "es"): Promise<{
     return { packages, imageBannerUrl: null };
   } catch (error) {
     console.error("Error fetching packages from Strapi:", error);
-    return { packages: [], imageBannerUrl: null };
+    throw error;
   }
 }
 
@@ -1393,7 +1454,7 @@ export async function fetchPackageBySlug(
 ): Promise<AdaptedPackageDetail | null> {
   try {
     const response = await fetchStrapi(STRAPI_PACKAGES_URL, { ...STRAPI_TOURS_FETCH_OPTIONS, lang, allTitles: true });
-    if (response?.error) return null;
+    assertNoStrapiError(response, "paquetes");
     const items = getToursArrayFromResponse(response as Record<string, unknown>) as StrapiPackageItem[];
     const normalizedSlug = slug.toLowerCase().replace(/\s+/g, "-");
     // El slug puede venir del título en cualquier idioma (el botón de idioma conserva el slug)
@@ -1402,7 +1463,7 @@ export async function fetchPackageBySlug(
     return null;
   } catch (error) {
     console.error("Error fetching package by slug from Strapi:", error);
-    return null;
+    throw error;
   }
 }
 
@@ -1413,7 +1474,7 @@ export async function fetchHolidayBySlug(
 ): Promise<AdaptedPackageDetail | null> {
   try {
     const response = await fetchStrapi(STRAPI_HOLIDAYS_URL, { ...STRAPI_TOURS_FETCH_OPTIONS, lang, allTitles: true });
-    if (response?.error) return null;
+    assertNoStrapiError(response, "temporadas");
     const items = getToursArrayFromResponse(response as Record<string, unknown>) as StrapiPackageItem[];
     const normalizedSlug = slug.toLowerCase().replace(/\s+/g, "-");
     // El slug puede venir del título en cualquier idioma (el botón de idioma conserva el slug)
@@ -1422,7 +1483,7 @@ export async function fetchHolidayBySlug(
     return null;
   } catch (error) {
     console.error("Error fetching holiday by slug from Strapi:", error);
-    return null;
+    throw error;
   }
 }
 
@@ -1433,7 +1494,7 @@ export async function fetchAdventureBySlug(
 ): Promise<AdaptedPackageDetail | null> {
   try {
     const response = await fetchStrapi(STRAPI_ADVENTURES_URL, { ...STRAPI_TOURS_FETCH_OPTIONS, lang, allTitles: true });
-    if (response?.error) return null;
+    assertNoStrapiError(response, "aventuras");
     const items = getToursArrayFromResponse(response as Record<string, unknown>) as StrapiPackageItem[];
     const normalizedSlug = slug.toLowerCase().replace(/\s+/g, "-");
     // El slug puede venir del título en cualquier idioma (el botón de idioma conserva el slug)
@@ -1442,7 +1503,7 @@ export async function fetchAdventureBySlug(
     return null;
   } catch (error) {
     console.error("Error fetching adventure by slug from Strapi:", error);
-    return null;
+    throw error;
   }
 }
 
@@ -1455,11 +1516,12 @@ export async function fetchDestinationsForHome(lang: Lang = "es"): Promise<
       `/api/tours?${STRAPI_TOURS_POPULATE}`,
       { ...STRAPI_TOURS_FETCH_OPTIONS, lang },
     );
+    assertNoStrapiError(response, "tours");
     const items = getToursArrayFromResponse(response as Record<string, unknown>);
     return items.map(adaptStrapiDestination);
   } catch (error) {
     console.error("Error fetching tours for home from Strapi:", error);
-    return [];
+    throw error;
   }
 }
 
@@ -1788,6 +1850,12 @@ export function getTourDetailHref(destination: {
   return slug ? `/tour-detalles/${slug}` : "/tours";
 }
 
+/** Slugs para generateStaticParams a partir de los enlaces de detalle ("/tour-detalles/x" → { slug: "x" }), sin repetidos. */
+export function detailSlugs(hrefs: string[]): Array<{ slug: string }> {
+  const slugs = hrefs.map((href) => href.match(/^\/[^/]+\/([^/?#]+)/)?.[1]).filter((s): s is string => !!s);
+  return Array.from(new Set(slugs)).map((slug) => ({ slug }));
+}
+
 /** Extrae la URL de un ítem de media (objeto con .url, .data.url, .attributes.url o anidado). */
 function getOneMediaUrl(img: unknown): string {
   if (img == null) return "";
@@ -1850,7 +1918,8 @@ async function resolveMediaIdsToUrls(ids: number[]): Promise<string[]> {
         const data = res?.data as { url?: string } | undefined;
         const url = data?.url;
         return url ? buildFullImageUrl(url) : "";
-      } catch {
+      } catch (error) {
+        if (error instanceof StrapiError) throw error;
         return "";
       }
     })
@@ -1883,13 +1952,16 @@ export async function fetchGalleryPageData(lang: Lang = "es"): Promise<{
 }> {
   try {
     let doc: Record<string, unknown> = {};
+    let failed: { error?: unknown; status?: number } | null = null;
     for (const url of STRAPI_GALLERY_PAGE_URLS) {
       const response = await fetchStrapi(url, { ...STRAPI_TOURS_FETCH_OPTIONS, lang });
+      if (response?.error && response.status !== 404) failed = response;
       if (!response?.error && response?.data != null) {
         doc = (response.data ?? {}) as Record<string, unknown>;
         if (Object.keys(doc).length > 0) break;
       }
     }
+    if (Object.keys(doc).length === 0) assertNoStrapiError(failed, "galería");
     const imageBanner = doc.imageBanner;
     const bannerUrl =
       getMediaUrl(imageBanner) ||
@@ -1921,7 +1993,7 @@ export async function fetchGalleryPageData(lang: Lang = "es"): Promise<{
     };
   } catch (error) {
     console.error("Error fetching gallery from Strapi:", error);
-    return { imageBannerUrl: null, galleryGroups: [], galleryImages: [] };
+    throw error;
   }
 }
 
@@ -1973,17 +2045,20 @@ function getMediaUrl(media: unknown): string {
   return "";
 }
 
-/** Obtiene datos de la página About (Strapi v5: data es el documento). Devuelve null si no hay datos o hay error. */
+/** Obtiene datos de la página About (Strapi v5: data es el documento). Devuelve null si no hay datos; si Strapi falla, lanza el error. */
 export async function fetchAboutPageData(lang: Lang = "es"): Promise<AboutPageData | null> {
   try {
     let doc: Record<string, unknown> = {};
+    let failed: { error?: unknown; status?: number } | null = null;
     for (const url of STRAPI_ABOUT_PAGE_URLS) {
       const response = await fetchStrapi(url, { ...STRAPI_TOURS_FETCH_OPTIONS, lang });
+      if (response?.error && response.status !== 404) failed = response;
       if (!response?.error && response?.data != null) {
         doc = (response.data ?? {}) as Record<string, unknown>;
         if (Object.keys(doc).length > 0) break;
       }
     }
+    if (Object.keys(doc).length === 0) assertNoStrapiError(failed, "nosotros");
 
     // Sin documento o documento vacío → mostrar "en mantenimiento" en la página
     if (Object.keys(doc).length === 0) return null;
@@ -2076,7 +2151,7 @@ export async function fetchAboutPageData(lang: Lang = "es"): Promise<AboutPageDa
     return result;
   } catch (error) {
     console.error("Error fetching about from Strapi:", error);
-    return null;
+    throw error;
   }
 }
 
@@ -2112,14 +2187,19 @@ function getFaqArrayFromDoc(doc: Record<string, unknown>): Array<Record<string, 
 export async function fetchFaqPageData(lang: Lang = "es"): Promise<FaqItem[]> {
   try {
     let doc: Record<string, unknown> = {};
+    let failed: { error?: unknown; status?: number } | null = null;
     for (const url of STRAPI_FAQ_PAGE_URLS) {
       const response = await fetchStrapi(url, { ...STRAPI_TOURS_FETCH_OPTIONS, lang });
-      if (response?.error) continue;
+      if (response?.error) {
+        if (response.status !== 404) failed = response;
+        continue;
+      }
       const data = response?.data;
       if (data == null) continue;
       doc = (typeof data === "object" && !Array.isArray(data) ? data : {}) as Record<string, unknown>;
       if (Object.keys(doc).length > 0) break;
     }
+    if (Object.keys(doc).length === 0) assertNoStrapiError(failed, "preguntas frecuentes");
     const faqArray = getFaqArrayFromDoc(doc);
     if (faqArray.length === 0) return [];
     return faqArray.map((item, index) => ({
@@ -2129,7 +2209,7 @@ export async function fetchFaqPageData(lang: Lang = "es"): Promise<FaqItem[]> {
     }));
   } catch (error) {
     console.error("Error fetching FAQ from Strapi:", error);
-    return [];
+    throw error;
   }
 }
 
@@ -2144,6 +2224,7 @@ export async function fetchTourBySlug(
       STRAPI_TOURS_URL,
       { ...STRAPI_TOURS_FETCH_OPTIONS, lang, allTitles: true },
     );
+    assertNoStrapiError(response, "tours");
     const items = getToursArrayFromResponse(response as Record<string, unknown>);
     const item = items.find((d) => {
       const byDocId = d.documentId && String(d.documentId) === slug;
@@ -2156,7 +2237,7 @@ export async function fetchTourBySlug(
     return adaptToDestinationDetail(withItinerary);
   } catch (error) {
     console.error("Error fetching tour by slug from Strapi:", error);
-    return null;
+    throw error;
   }
 }
 

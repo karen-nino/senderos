@@ -3,6 +3,8 @@ const path = require('path')
 
 const nextConfig = {
   reactStrictMode: true,
+  // Margen para los reintentos a Strapi durante el build (lib/strapi.ts)
+  staticPageGenerationTimeout: 180,
   async redirects() {
     return [
       { source: '/destination', destination: '/tours', permanent: true },

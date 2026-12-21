@@ -7,9 +7,10 @@ import Footer from '@/components/Footer'
 import CardsExplorer, { type CardsGroup } from '@/components/CardsExplorer'
 import PageIntro from '@/components/PageIntro'
 import Link from 'next/link'
-import { fetchTourPageData, STRAPI_REVALIDATE_SECONDS, getTourDetailHref, tourCardSubtitle, type AdaptedDestination } from '@/lib/strapi'
+import { fetchTourPageData, getTourDetailHref, tourCardSubtitle, type AdaptedDestination } from '@/lib/strapi'
 
-export const revalidate = STRAPI_REVALIDATE_SECONDS
+// 24 h, igual que STRAPI_REVALIDATE_SECONDS (Next pide un literal aquí)
+export const revalidate = 86400
 
 export function generateMetadata({ params }: { params: { lang: Lang } }): Metadata {
   const t = getDictionary(params.lang).toursPage
@@ -30,6 +31,8 @@ export default async function ToursPage({ params }: { params: { lang: Lang } }) 
     destinations = data.destinations
   } catch (error) {
     console.error('Error fetching tours from Strapi:', error)
+    // Se relanza para que Next conserve la última versión buena en vez de guardar la página vacía
+    throw error
   }
 
   const displayDestinations = destinations.filter(
