@@ -1,6 +1,6 @@
 import type { Metadata } from 'next'
 import Header from '@/components/Header'
-import { localizePath, pageAlternates, type Lang } from '@/lib/i18n'
+import { isLang, localizePath, pageAlternates, type Lang } from '@/lib/i18n'
 import { getDictionary } from '@/lib/dictionaries'
 import Footer from '@/components/Footer'
 import PackageCard from '@/components/PackageCard'
@@ -8,6 +8,7 @@ import HeroSlider from '@/components/HeroSlider'
 import GallerySlider from '@/components/GallerySlider'
 import ToursHomeSlider from '@/components/ToursHomeSlider'
 import Link from 'next/link'
+import { notFound } from 'next/navigation'
 import { fetchHome, fetchHomeHeroSlides, fetchDestinationsForHome, fetchPackages, fetchSeasonsForHome, fetchAdventuresForHome, parseHomeServices, parseHomeTestimonial, parseHomeGallery, GALLERY_FALLBACK_IMAGES, getTourDetailHref, getPackageDetailHref, tourCardSubtitle, type AdaptedDestination, type AdaptedHomeService, type AdaptedSeason } from '@/lib/strapi'
 import { cloudinaryWidth } from '@/lib/cloudinary'
 
@@ -20,6 +21,9 @@ export function generateMetadata({ params }: { params: { lang: Lang } }): Metada
 }
 
 export default async function Home({ params }: { params: { lang: Lang } }) {
+  // Next también ejecuta esta página cuando el layout ya respondió 404 (p. ej. /env.js o /favicon.png de bots,
+  // que llegan aquí como si fueran el idioma); sin esto falla con un 500 al leer el diccionario
+  if (!isLang(params.lang)) notFound()
   const { lang } = params
   const to = (path: string) => localizePath(lang, path)
   const dict = getDictionary(lang)
