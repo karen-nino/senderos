@@ -141,7 +141,7 @@ export async function POST(request: Request) {
     `;
 
     const { data, error } = await resend.emails.send({
-      from: "Senderos de Chiapas <onboarding@resend.dev>",
+      from: "Senderos de Chiapas <contacto@senderosdechiapas.com.mx>",
       to: [DESTINATION_EMAIL],
       replyTo: emailStr,
       subject: `[Contacto] ${subjectStr.slice(0, 80)}`,
